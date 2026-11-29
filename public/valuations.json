@@ -1,14 +1,14 @@
 {
  "site": "DCF Studio",
  "url": "https://dcf.charlietrenorden.com/",
- "as_of": "2026-11-28",
+ "as_of": "2026-11-29",
  "measure": "implied value per share divided by market price, base case, 10-year forecast",
  "note": "An ORDERING, not a fair value. This model on defaults runs systematically below market prices, so rank these rather than printing them.",
  "attempted": 638,
- "published": 504,
+ "published": 512,
  "declined_by_model": 39,
  "dropped_implausible": 50,
- "could_not_model": 45,
+ "could_not_model": 37,
  "ratios": {
   "A": 0.3985,
   "A2M.AX": 0.8907,
@@ -513,7 +513,15 @@
   "VEEV": 0.4204,
   "VICI": 1.6222,
   "VLO": 0.7,
-  "VLTO": 0.7089
+  "VLTO": 0.7089,
+  "VMC": 0.2934,
+  "VNT.AX": 1.4199,
+  "VRSK": 0.8712,
+  "VRSN": 0.7103,
+  "VRT": 0.5716,
+  "VRTX": 0.6629,
+  "VST": 0.4255,
+  "VTR": 0.1367
  },
  "prices": {
   "A": [
@@ -2530,6 +2538,38 @@
   ],
   "VLTO": [
    120.06,
+   "USD"
+  ],
+  "VMC": [
+   295.05,
+   "USD"
+  ],
+  "VNT.AX": [
+   4.71,
+   "AUD"
+  ],
+  "VRSK": [
+   203.76,
+   "USD"
+  ],
+  "VRSN": [
+   320.2,
+   "USD"
+  ],
+  "VRT": [
+   178.71,
+   "USD"
+  ],
+  "VRTX": [
+   534.57,
+   "USD"
+  ],
+  "VST": [
+   122.65,
+   "USD"
+  ],
+  "VTR": [
+   88.59,
    "USD"
   ]
  }
