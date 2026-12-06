@@ -8,6 +8,8 @@ shipped.
 | ID | Item | Score | Owner | Build | Prerequisites | Notes |
 |---|---|---|---|---|---|---|
 | 2 | Price vs fair value chart, Morningstar style | 3.2 | Auto | 2-4 hours | None (row 1 for 10+ years of US history) | The model rerun at each past quarter, plotted against price with over/under-valued shading and a yearly Price/Fair Value row. Reference build: the morningstar-chart skill. |
+| 3 | Deduct minority interests from equity value | 3.5 | Auto | 1-2 hours | None | `normalise.ts` reads equity only and value per share never subtracts non-controlling interests. cyber_Folks (CBF.WA) consolidates all of Vercom but owns ~31% (06/2026 sale); outside holders' ~PLN 2.0bn at market is ~45% of CBF's cap. Engine IRR 11.7% vs 6.6% net of it (06/12/2026). Use market value where the subsidiary is listed, else book `minorityInterest`; add a fixture. |
+| 4 | Growth from acquisitions carries no purchase cost | 2.5 | Auto | 2-3 hours | None | Reinvestment is capex and working capital only, so a path that includes acquired revenue (ONE CAREER's Kids, FTG, cyber_Folks) is valued as free growth. Charge acquisitions at a sales-to-capital ratio, or take an organic-only path. Found 06/12/2026 against an independent check. |
 | 1 | Longer US history via SEC EDGAR | 2.2 | Auto | 2 days | None | Ragged tag coverage per line, US only. With consensus now setting years 1-2, history only sets the margin and capex anchors, so the case is weaker than before. |
 
 ## Shipped
