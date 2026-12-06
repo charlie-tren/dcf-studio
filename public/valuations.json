@@ -1,14 +1,14 @@
 {
  "site": "DCF Studio",
  "url": "https://dcf.charlietrenorden.com/",
- "as_of": "2026-12-05",
+ "as_of": "2026-12-06",
  "measure": "implied value per share divided by market price, base case, 10-year forecast",
  "note": "An ORDERING, not a fair value. This model on defaults runs systematically below market prices, so rank these rather than printing them.",
  "attempted": 635,
- "published": 540,
- "declined_by_model": 43,
- "dropped_implausible": 52,
- "could_not_model": 0,
+ "published": 514,
+ "declined_by_model": 41,
+ "dropped_implausible": 51,
+ "could_not_model": 29,
  "ratios": {
   "A": 0.3866,
   "A2M.AX": 0.8708,
@@ -293,7 +293,7 @@
   "KMB": 6.7135,
   "KMI": 0.3277,
   "KO": 0.4085,
-  "KR": 0.7428,
+  "KR": 0.729,
   "LDOS": 1.3965,
   "LEN": 2.066,
   "LH": 0.5365,
@@ -378,7 +378,7 @@
   "ORCL": 4.0802,
   "ORG.AX": 0.2225,
   "ORI.AX": 0.6216,
-  "ORLY": 0.7652,
+  "ORLY": 0.7645,
   "OTIS": 0.9115,
   "OXY": 1.1643,
   "PAYX": 0.9419,
@@ -523,33 +523,7 @@
   "WAT": 0.6665,
   "WBC.AX": 0.6968,
   "WDAY": 0.1358,
-  "WDC": 0.5039,
-  "WDS.AX": 2.9545,
-  "WEC": 0.225,
-  "WELL": 0.1088,
-  "WES.AX": 0.4975,
-  "WFC": 0.8799,
-  "WGX.AX": 0.5403,
-  "WHC.AX": 5.9208,
-  "WM": 0.5508,
-  "WMB": 0.5812,
-  "WMT": 0.3404,
-  "WOR.AX": 1.5472,
-  "WRB": 1.7045,
-  "WSM": 0.6397,
-  "WST": 0.3299,
-  "WTC.AX": 0.2101,
-  "WTW": 0.3886,
-  "WY": 0.6224,
-  "WYNN": 0.5812,
-  "XOM": 1.0981,
-  "XRO.AX": 0.233,
-  "XYL": 0.585,
-  "XYZ": 0.2858,
-  "YUM": 0.5722,
-  "ZBH": 0.7008,
-  "ZBRA": 0.5469,
-  "ZTS": 1.1687
+  "WDC": 0.5039
  },
  "prices": {
   "A": [
@@ -2606,110 +2580,6 @@
   ],
   "WDC": [
    315.64,
-   "USD"
-  ],
-  "WDS.AX": [
-   33.58,
-   "AUD"
-  ],
-  "WEC": [
-   119.32,
-   "USD"
-  ],
-  "WELL": [
-   254.11,
-   "USD"
-  ],
-  "WES.AX": [
-   79.23,
-   "AUD"
-  ],
-  "WFC": [
-   80.59,
-   "USD"
-  ],
-  "WGX.AX": [
-   6.03,
-   "AUD"
-  ],
-  "WHC.AX": [
-   7.93,
-   "AUD"
-  ],
-  "WM": [
-   244.42,
-   "USD"
-  ],
-  "WMB": [
-   73.1,
-   "USD"
-  ],
-  "WMT": [
-   126.76,
-   "USD"
-  ],
-  "WOR.AX": [
-   10.73,
-   "AUD"
-  ],
-  "WRB": [
-   76.89,
-   "USD"
-  ],
-  "WSM": [
-   193.32,
-   "USD"
-  ],
-  "WST": [
-   366.83,
-   "USD"
-  ],
-  "WTC.AX": [
-   61.44,
-   "AUD"
-  ],
-  "WTW": [
-   355.61,
-   "USD"
-  ],
-  "WY": [
-   20.21,
-   "USD"
-  ],
-  "WYNN": [
-   82.85,
-   "USD"
-  ],
-  "XOM": [
-   162.3,
-   "USD"
-  ],
-  "XRO.AX": [
-   77.46,
-   "AUD"
-  ],
-  "XYL": [
-   100.37,
-   "USD"
-  ],
-  "XYZ": [
-   76.94,
-   "USD"
-  ],
-  "YUM": [
-   168.6,
-   "USD"
-  ],
-  "ZBH": [
-   109.18,
-   "USD"
-  ],
-  "ZBRA": [
-   332.15,
-   "USD"
-  ],
-  "ZTS": [
-   81.5,
    "USD"
   ]
  }
