@@ -27,6 +27,8 @@ export type ValuationRequest = {
   horizonYears: 5 | 10;
   /** Any subset of the assumption set, applied over the scenario defaults. */
   overrides?: Partial<Assumptions>;
+  /** Claims on value after the newest balance sheet (a cash acquisition since), reporting currency. */
+  claimsAfterBalance?: number;
 };
 
 export type ValuationDeps = {
@@ -206,8 +208,8 @@ export function valueFundamentals(
 
   const inputs = {
     baseRevenue: latest.revenue.value,
-    netDebt: latest.totalDebt.value - latest.cash.value,
-    dilutedShares: latest.shares.value,
+    netDebt: fundamentals.bridge.netClaims + (request.claimsAfterBalance ?? 0),
+    dilutedShares: fundamentals.bridge.shares,
   };
 
   const dcf = runDcf(inputs, assumptions);

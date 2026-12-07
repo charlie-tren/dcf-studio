@@ -8,6 +8,8 @@ export type RawStatementRow = Record<string, unknown> & { date?: unknown; period
 export type RawTicker = {
   /** Merged annual rows from all three statement modules, newest first. */
   statements: RawStatementRow[];
+  /** Newest quarterly balance sheet, where Yahoo has one. */
+  quarterBalance?: RawStatementRow;
   quote: {
     price?: Record<string, unknown>;
     defaultKeyStatistics?: Record<string, unknown>;
@@ -79,11 +81,20 @@ export function yahooApi(instance: () => YahooInstance | Promise<YahooInstance>)
     }
     const statements = [...byDate.values()].sort((a, b) => periodKey(b.date).localeCompare(periodKey(a.date)));
 
+    // A raise, a buyback or a cash acquisition since the annual report moves net debt and the share count
+    // (MDA.TO 2026: 126m -> 162m shares, C$1.1bn raised). The quarterly balance sheet carries it.
+    const quarters = (await yf
+      .fundamentalsTimeSeries(ticker, { period1: '2015-01-01', module: 'balance-sheet', type: 'quarterly' })
+      .catch(() => [] as RawStatementRow[])) as RawStatementRow[];
+    const newest = quarters
+      .map((r) => ({ ...r, date: periodKey(r.date) }))
+      .sort((a, b) => b.date.localeCompare(a.date))[0];
+
     const quote = await yf.quoteSummary(ticker, {
       modules: ['price', 'defaultKeyStatistics', 'summaryProfile', 'financialData', 'earningsTrend'],
     });
 
-    return { statements, quote: quote as RawTicker['quote'] };
+    return { statements, quote: quote as RawTicker['quote'], ...(newest ? { quarterBalance: newest } : {}) };
   }
 
   /**

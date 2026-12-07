@@ -412,14 +412,15 @@ export async function buildWorkbook(v: Valuation): Promise<ExcelJS.Buffer> {
   sectionHeading(a, 28, 'Base year');
   const base = { revenue: 29, netDebt: 30, shares: 31, midYear: 32, steadyState: 33 };
   label(a, base.revenue, `Revenue, last reported year (${millions(ccy)})`);
-  label(a, base.netDebt, `Net debt (${millions(ccy)})`);
+  label(a, base.netDebt, `Net debt and minority interests (${millions(ccy)})`);
   label(a, base.shares, 'Diluted shares');
   label(a, base.midYear, 'Mid-year discounting (1 = yes, 0 = no)');
   label(a, base.steadyState, 'Terminal year on a steady-state footing (1 = yes, 0 = no)');
   const latest = v.fundamentals.years[0];
   inputCell(a, `B${base.revenue}`, latest.revenue.value, MONEY);
-  inputCell(a, `B${base.netDebt}`, latest.totalDebt.value - latest.cash.value, MONEY);
-  inputCell(a, `B${base.shares}`, latest.shares.value, '#,##0');
+  inputCell(a, `B${base.netDebt}`, v.fundamentals.bridge.netClaims, MONEY);
+  inputCell(a, `B${base.shares}`, v.fundamentals.bridge.shares, '#,##0');
+  note(a.getCell(`C${base.netDebt}`), `Balance sheet at ${v.fundamentals.bridge.asOf}`);
   inputCell(a, `B${base.midYear}`, v.assumptions.midYearConvention ? 1 : 0, '0');
   // The terminal chain has three branches in the engine and the sheet used to
   // hard-code one of them, so turning the steady state off on the page valued
@@ -646,7 +647,7 @@ export async function buildWorkbook(v: Valuation): Promise<ExcelJS.Buffer> {
   label(val, t.tv, 'Terminal value, undiscounted');
   label(val, t.tvPv, 'Terminal value, discounted');
   label(val, t.ev, 'Enterprise value');
-  label(val, t.netDebt, 'Less net debt');
+  label(val, t.netDebt, 'Less net debt and minority interests');
   label(val, t.equity, 'Equity value');
   label(val, t.perShare, 'Value per share');
 
@@ -761,7 +762,7 @@ export async function buildWorkbook(v: Valuation): Promise<ExcelJS.Buffer> {
   label(val, x.tv, 'Terminal value, undiscounted');
   label(val, x.tvPv, 'Terminal value, discounted');
   label(val, x.ev, 'Enterprise value');
-  label(val, x.netDebt, 'Less net debt');
+  label(val, x.netDebt, 'Less net debt and minority interests');
   label(val, x.equity, 'Equity value');
   label(val, x.perShare, 'Value per share');
   formulaCell(

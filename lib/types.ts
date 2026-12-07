@@ -25,7 +25,8 @@ export type DataQualityCode =
   | 'TERMINAL_GROWTH_BLOCKED'
   | 'STALE_DATA'
   | 'NOT_ORDINARY_EQUITY'
-  | 'DEBT_UNREPORTED';
+  | 'DEBT_UNREPORTED'
+  | 'QUARTER_BALANCE';
 
 export type DataQualityFlag = {
   code: DataQualityCode;
@@ -68,6 +69,8 @@ export type FiscalYear = {
   totalDebt: Sourced<number>;
   cash: Sourced<number>;
   shares: Sourced<number>;
+  /** Equity held by outside shareholders of consolidated subsidiaries. Null where not reported. */
+  minorityInterest: Sourced<number> | null;
   interestExpense: Sourced<number> | null;
   /** Equity + debt - cash, for ROIC. Null where not reported. */
   /** For the excess-returns model on financials. Null where not reported. */
@@ -98,7 +101,20 @@ export type Fundamentals = {
   rawBeta: number | null;
   /** Consensus revenue estimates, nearest period first. Empty when uncovered. */
   analystRevenue: { period: string; revenue: number; analysts: number }[];
+  /** What sits between enterprise value and the ordinary shareholder, at the newest balance sheet. */
+  bridge: EquityBridge;
   flags: DataQualityFlag[];
+};
+
+export type EquityBridge = {
+  asOf: string;
+  source: 'quarter' | 'annual';
+  totalDebt: number;
+  cash: number;
+  minorityInterest: number;
+  /** Debt - cash + minority interests. */
+  netClaims: number;
+  shares: number;
 };
 
 export type Assumptions = {

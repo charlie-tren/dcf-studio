@@ -428,7 +428,7 @@ describe('workbook reconciles to the site', () => {
     // the one step where the two methods could differ.
     const v = await valuationFor('MSFT');
     const wb = await open(v);
-    expect(wb.getWorksheet('Valuation')!.getCell('A21').value).toBe('Less net debt');
+    expect(wb.getWorksheet('Valuation')!.getCell('A21').value).toBe('Less net debt and minority interests');
     expect(formula(wb, 'Valuation', 'B22')).toBe('B20+B21');
   });
 });

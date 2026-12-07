@@ -1,6 +1,6 @@
 import { majorCurrency } from './fx';
 import { isoDay } from './format';
-import type { DataQualityFlag, FiscalYear, Fundamentals, Sourced } from './types';
+import type { DataQualityFlag, EquityBridge, FiscalYear, Fundamentals, Sourced } from './types';
 import type { RawStatementRow, RawTicker } from './yahoo';
 
 function sourced(value: number, sourceField: string): Sourced<number> {
@@ -276,6 +276,7 @@ function buildYear(
     totalDebt: totalDebt(row) ?? derivedValue(0, 'No total debt reported'),
     cash: firstOf(row, CASH_CHAIN) ?? derivedValue(0, 'No cash balance reported'),
     shares: firstOf(row, SHARES_CHAIN) ?? derivedValue(0, 'No share count reported'),
+    minorityInterest: firstOf(row, ['minorityInterest']),
     interestExpense,
     investedCapital: investedCapital(row),
     tradeWorkingCapital: tradeWorkingCapital(row),
@@ -432,6 +433,50 @@ export function normalise(ticker: string, raw: RawTicker): Fundamentals {
     marketCap,
     rawBeta: asNumber(nested(raw.quote.defaultKeyStatistics, ['beta'])),
     analystRevenue,
+    bridge: equityBridge(rows[0], raw.quarterBalance, years[0], flags),
     flags,
   };
+}
+
+/**
+ * Debt, cash, minority interests and shares at the newest balance sheet. A quarter newer than the annual report
+ * wins: the annual alone missed MDA.TO's 2026 raise. Its diluted share count is the annual one scaled by the
+ * change in shares outstanding, so the dilution adjustment carries over.
+ */
+function equityBridge(
+  annualRow: RawStatementRow | undefined,
+  quarter: RawStatementRow | undefined,
+  latest: FiscalYear | undefined,
+  flags: DataQualityFlag[]
+): EquityBridge {
+  const annual = {
+    asOf: latest?.periodEnd ?? '',
+    source: 'annual' as const,
+    totalDebt: latest?.totalDebt.value ?? 0,
+    cash: latest?.cash.value ?? 0,
+    minorityInterest: latest?.minorityInterest?.value ?? 0,
+    shares: latest?.shares.value ?? 0,
+  };
+  let b: Omit<EquityBridge, 'netClaims'> = annual;
+  const qDate = quarter ? String(quarter.date).slice(0, 10) : '';
+  const qCash = quarter ? firstOf(quarter, CASH_CHAIN) : null;
+  const qDebt = quarter ? totalDebt(quarter) : null;
+  if (quarter && latest && qDate > latest.periodEnd && qCash && qDebt) {
+    const qShares = num(quarter, 'ordinarySharesNumber');
+    const aShares = annualRow ? num(annualRow, 'ordinarySharesNumber') : null;
+    b = {
+      asOf: qDate,
+      source: 'quarter',
+      totalDebt: qDebt.value,
+      cash: qCash.value,
+      minorityInterest: num(quarter, 'minorityInterest') ?? annual.minorityInterest,
+      shares: qShares && aShares ? annual.shares * (qShares / aShares) : annual.shares,
+    };
+    flags.push({
+      code: 'QUARTER_BALANCE',
+      severity: 'info',
+      message: `Net debt, minority interests and share count are from the ${qDate} balance sheet, newer than the last annual report.`,
+    });
+  }
+  return { ...b, netClaims: b.totalDebt - b.cash + b.minorityInterest };
 }

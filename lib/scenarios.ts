@@ -47,7 +47,7 @@ function currentEvEbitda(f: Fundamentals): { multiple: number; raw: number; clam
   const latest = f.years[0];
   const ebitda = latest.ebit.value + latest.dAndA.value;
   if (ebitda <= 0 || f.marketCap <= 0) return null;
-  const enterpriseValue = f.marketCap + latest.totalDebt.value - latest.cash.value;
+  const enterpriseValue = f.marketCap + f.bridge.netClaims;
   if (enterpriseValue <= 0) return null;
   const raw = enterpriseValue / ebitda;
   if (!Number.isFinite(raw)) return null;
