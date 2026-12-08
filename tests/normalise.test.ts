@@ -32,6 +32,15 @@ describe('normalise - identity and currency', () => {
 });
 
 describe('normalise - fallback chains', () => {
+  it('reads operatingRevenue when Yahoo omits totalRevenue (as it has since Dec 2026)', () => {
+    const raw = fixture('MSFT');
+    for (const row of raw.statements) delete (row as Record<string, unknown>).totalRevenue;
+    const f = normalise('MSFT', raw);
+    expect(f.years.length).toBeGreaterThan(0);
+    expect(f.years[0].revenue.value).toBe(281724000000);
+    expect(f.years[0].revenue.provenance.sourceField).toBe('operatingRevenue');
+  });
+
   it('falls back to operating income when EBIT is absent', () => {
     const f = normalise('MSFT', fixture('MSFT'));
     expect(f.years[0].ebit.value).toBeGreaterThan(0);

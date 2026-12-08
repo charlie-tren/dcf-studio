@@ -221,7 +221,7 @@ function buildYear(
   previous: RawStatementRow | undefined,
   isFinancial: boolean
 ): FiscalYear | null {
-  const revenue = firstOf(row, ['totalRevenue']);
+  const revenue = firstOf(row, ['totalRevenue', 'operatingRevenue']);
   if (!revenue || revenue.value <= 0) return null;
 
   const pretaxIncome = firstOf(row, ['pretaxIncome']) ?? sourced(0, 'pretaxIncome');
