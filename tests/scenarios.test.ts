@@ -111,7 +111,7 @@ describe('buildScenario - base growth path', () => {
     for (const s of steps) expect(s).toBeCloseTo(steps[0] as number, 10);
   });
 
-  it('fades from the consensus year nearer terminal growth, so a one-year step is counted once', () => {
+  it('fades from the consensus year nearer terminal growth, or terminal when they straddle it, so a one-year step is counted once', () => {
     // KMB 09/12/2026: the Kenvue deal put +1y revenue 70% above 0y, and fading from
     // that rate compounded the acquisition for eight more years (value 5.4x price).
     const f0 = fundamentals('MSFT');
@@ -133,11 +133,22 @@ describe('buildScenario - base growth path', () => {
       ...f0,
       analystRevenue: [
         { period: '0y', revenue: latest * 0.7, analysts: 10 },
-        { period: '+1y', revenue: latest * 0.7 * 1.05, analysts: 10 },
+        { period: '+1y', revenue: latest * 0.7 * 0.95, analysts: 10 },
       ],
     };
     const d = buildScenario(dip, 'base', 10, 0.09).assumptions;
-    expect(d.revenueGrowth[2]).toBeCloseTo(0.05 + (d.terminalGrowth - 0.05) / 8, 10);
+    expect(d.revenueGrowth[2]).toBeCloseTo(-0.05 + (d.terminalGrowth + 0.05) / 8, 10);
+
+    // Years either side of terminal growth (APA: +13% then -12%) start the fade at terminal.
+    const straddle = {
+      ...f0,
+      analystRevenue: [
+        { period: '0y', revenue: latest * 1.13, analysts: 10 },
+        { period: '+1y', revenue: latest * 1.13 * 0.88, analysts: 10 },
+      ],
+    };
+    const s = buildScenario(straddle, 'base', 10, 0.09).assumptions;
+    expect(s.revenueGrowth[2]).toBeCloseTo(s.terminalGrowth, 10);
   });
 
   it('starts from the historical rate where there is no analyst coverage', () => {
