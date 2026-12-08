@@ -8,6 +8,7 @@ import { resolveRiskFree as liveResolveRiskFree, type RiskFree } from './riskfre
 import { buildScenario } from './scenarios';
 import { sensitivityGrid, type SensitivityGrid } from './sensitivity';
 import { buildWacc } from './wacc';
+import { bottomUpBeta } from './industryBetas';
 import {
   fetchFxRate as liveFetchFxRate,
   fetchTicker as liveFetchTicker,
@@ -200,6 +201,15 @@ export function valueFundamentals(
     priorTotalDebt: prior.totalDebt.value,
     taxRate: provisional.assumptions.taxRate,
     ebit: latest.ebit.value,
+    // Yahoo regresses every stock on the S&P 500, which says little about a Tokyo listing.
+    bottomUp:
+      market.suffix === 'T'
+        ? bottomUpBeta(
+            fundamentals.industry,
+            fundamentals.marketCap > 0 ? latest.totalDebt.value / fundamentals.marketCap : 0,
+            provisional.assumptions.taxRate
+          )
+        : undefined,
   });
 
   const scenario = buildScenario(fundamentals, request.scenario, request.horizonYears, wacc.wacc);
@@ -257,7 +267,7 @@ export function valueFundamentals(
       ),
     ...(er ? [] : scenario.flags),
   ];
-  if (wacc.betaClamped) {
+  if (wacc.betaClamped && !wacc.betaSource) {
     flags.push({
       code: 'BETA_CLAMPED',
       severity: 'warn',

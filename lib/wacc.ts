@@ -1,5 +1,6 @@
 import type { WaccBreakdown } from './types';
 import type { RiskFree } from './riskfree';
+import type { BottomUpBeta } from './industryBetas';
 
 /** Below the floor a levered equity holder would demand less than a bondholder. */
 export const BETA_FLOOR = 0.3;
@@ -99,11 +100,18 @@ export type WaccArgs = {
   taxRate: number;
   /** Latest operating income, for the coverage ratio. Null leaves the floor at the risk-free rate. */
   ebit?: number | null;
+  /** An industry beta already levered to this company, used in place of the regression beta. */
+  bottomUp?: BottomUpBeta;
 };
 
 function resolveBeta(
-  rawBeta: number | null
+  rawBeta: number | null,
+  bottomUp?: BottomUpBeta
 ): { beta: number; clamped: boolean; adjusted: boolean } {
+  if (bottomUp) {
+    const b = Math.min(BETA_CEILING, Math.max(BETA_FLOOR, bottomUp.beta));
+    return { beta: b, clamped: b !== bottomUp.beta, adjusted: false };
+  }
   // A missing beta already defaults to the market, so there is nothing to pull
   // toward it - adjusting 1.0 toward 1.0 would only report an adjustment that
   // did not happen.
@@ -156,7 +164,7 @@ function resolveCostOfDebt(args: WaccArgs): { rate: number; source: string } {
 }
 
 export function buildWacc(args: WaccArgs): WaccBreakdown {
-  const { beta, clamped, adjusted } = resolveBeta(args.rawBeta);
+  const { beta, clamped, adjusted } = resolveBeta(args.rawBeta, args.bottomUp);
   const costOfEquity = args.riskFree.rate + beta * args.equityRiskPremium;
   const debt = resolveCostOfDebt(args);
 
@@ -173,6 +181,9 @@ export function buildWacc(args: WaccArgs): WaccBreakdown {
     beta,
     betaClamped: clamped,
     betaAdjusted: adjusted,
+    ...(args.bottomUp
+      ? { betaSource: `${args.bottomUp.industry}, relevered at this company's debt (${args.bottomUp.source})` }
+      : {}),
     costOfEquity,
     costOfDebt: debt.rate,
     costOfDebtSource: debt.source,

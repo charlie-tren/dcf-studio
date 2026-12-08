@@ -226,6 +226,8 @@ export type WaccBreakdown = {
   betaClamped: boolean;
   /** True when the Blume adjustment moved the reported beta toward the market. */
   betaAdjusted: boolean;
+  /** Set when the beta is an industry figure rather than the stock's own regression. */
+  betaSource?: string;
   costOfEquity: number;
   costOfDebt: number;
   costOfDebtSource: string;

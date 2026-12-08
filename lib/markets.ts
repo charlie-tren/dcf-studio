@@ -1,4 +1,4 @@
-export type RiskFreeSource = 'yahoo-tnx' | 'rba' | 'default';
+export type RiskFreeSource = 'yahoo-tnx' | 'rba' | 'mof' | 'default';
 
 export type Market = {
   suffix: string;
@@ -71,7 +71,7 @@ const MARKETS: Market[] = [
   { suffix: 'PA', name: 'Euronext Paris', currency: 'EUR', tier: 2, riskFreeSource: 'default', defaultRiskFreeRate: 0.032, equityRiskPremium: 0.0501, statutoryTaxRate: 0.258 },
   { suffix: 'SW', name: 'SIX Swiss', currency: 'CHF', tier: 2, riskFreeSource: 'default', defaultRiskFreeRate: 0.005, equityRiskPremium: 0.0423, statutoryTaxRate: 0.15 },
   { suffix: 'HK', name: 'HKEX', currency: 'HKD', tier: 2, riskFreeSource: 'default', defaultRiskFreeRate: 0.032, equityRiskPremium: 0.0501, statutoryTaxRate: 0.165 },
-  { suffix: 'T', name: 'Tokyo', currency: 'JPY', tier: 2, riskFreeSource: 'default', defaultRiskFreeRate: 0.017, equityRiskPremium: 0.0514, statutoryTaxRate: 0.305 },
+  { suffix: 'T', name: 'Tokyo', currency: 'JPY', tier: 2, riskFreeSource: 'mof', defaultRiskFreeRate: 0.0277, equityRiskPremium: 0.0514, statutoryTaxRate: 0.305 },
   { suffix: 'TO', name: 'Toronto', currency: 'CAD', tier: 2, riskFreeSource: 'default', defaultRiskFreeRate: 0.033, equityRiskPremium: 0.0423, statutoryTaxRate: 0.265 },
   { suffix: 'NS', name: 'India NSE', currency: 'INR', tier: 2, riskFreeSource: 'default', defaultRiskFreeRate: 0.068, equityRiskPremium: 0.0708, statutoryTaxRate: 0.252 },
   { suffix: 'KS', name: 'Korea', currency: 'KRW', tier: 2, riskFreeSource: 'default', defaultRiskFreeRate: 0.030, equityRiskPremium: 0.0487, statutoryTaxRate: 0.242 },

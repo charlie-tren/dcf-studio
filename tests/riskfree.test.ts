@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { parseRbaF2, parseRbaF2Dated, resolveRiskFree, RBA_TEN_YEAR_SERIES_ID } from '@/lib/riskfree';
+import { parseMofJgb, parseRbaF2, parseRbaF2Dated, resolveRiskFree, RBA_TEN_YEAR_SERIES_ID } from '@/lib/riskfree';
 import { isoDay } from '@/lib/format';
 
 /**
@@ -127,5 +127,51 @@ describe('the rate is dated', () => {
     expect(isoDay(1790971200)).toBe('2026-10-02');        // epoch seconds
     expect(isoDay(undefined)).toBeNull();
     expect(isoDay('not a date')).toBeNull();
+  });
+});
+
+/**
+ * Shaped like the Ministry of Finance's current-month JGB CSV, verified live on
+ * 09/12/2026: a title row, a tenor header, one row a day, then a blank row and a
+ * note. The 10-year is selected by its header, not its position (the 1-year is first).
+ */
+const MOF_SAMPLE = `Interest Rate (December 2026),,,,,,,,,,,,,,,(Unit : %)
+Date,1Y,2Y,3Y,4Y,5Y,6Y,7Y,8Y,9Y,10Y,15Y,20Y,25Y,30Y,40Y
+2026/12/1,1.678,1.81,1.871,2.012,2.117,2.2,2.311,2.446,2.581,2.724,3.3,3.625,3.935,3.937,4.035
+2026/12/7,1.704,1.858,1.92,2.059,2.167,2.248,2.359,2.498,2.636,2.771,3.357,3.701,4.016,4.019,4.09
+,,,,,,,,,,,,,,,
+"If you cannot download the latest csv data, please clear the browser's cache and download again.",,,,,,,,,,,,,,,
+`;
+
+describe('parseMofJgb', () => {
+  it('reads the newest 10-year by its header, with the date as ISO', () => {
+    expect(parseMofJgb(MOF_SAMPLE)).toEqual({ rate: 0.02771, asOf: '2026-12-07' });
+  });
+
+  it('returns null early in a month, before the first row is published', () => {
+    const headerOnly = MOF_SAMPLE.split('\n').slice(0, 2).join('\n');
+    expect(parseMofJgb(headerOnly)).toBeNull();
+  });
+});
+
+describe('resolveRiskFree - Tokyo', () => {
+  it('sources JPY from the 10-year JGB', async () => {
+    const r = await resolveRiskFree('7203.T', {
+      fetchUsTenYear: async () => 0.0462,
+      fetchRbaTenYear: async () => 0.0415,
+      fetchMofTenYear: async () => ({ rate: 0.02771, asOf: '2026-12-07' }),
+    });
+    expect(r.rate).toBeCloseTo(0.02771, 10);
+    expect(r.assumed).toBe(false);
+    expect(r.source).toMatch(/JGB.*2026-12-07/);
+  });
+
+  it('falls back to the documented assumption when the MoF fetch fails', async () => {
+    const r = await resolveRiskFree('7203.T', {
+      fetchUsTenYear: async () => 0.0462,
+      fetchRbaTenYear: async () => 0.0415,
+      fetchMofTenYear: async () => null,
+    });
+    expect(r.assumed).toBe(true);
   });
 });

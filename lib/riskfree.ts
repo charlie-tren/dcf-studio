@@ -86,6 +86,37 @@ export function parseRbaF2Dated(csv: string): { rate: number; asOf: string | nul
   return null;
 }
 
+/** Verified live on 09/12/2026: the current month only, one row per trading day. */
+export const MOF_JGB_URL = 'https://www.mof.go.jp/english/policy/jgbs/reference/interest_rate/jgbcme.csv';
+
+/** The newest 10-year JGB yield in the MoF CSV, found by its "10Y" header. */
+export function parseMofJgb(csv: string): { rate: number; asOf: string | null } | null {
+  const lines = csv.replace(/^﻿/, '').split(/\r?\n/).map((l) => l.split(','));
+  const header = lines.findIndex((cells) => cells[0].trim() === 'Date');
+  if (header < 0) return null;
+  const col = lines[header].findIndex((c) => c.trim() === '10Y');
+  if (col < 0) return null;
+  for (const cells of lines.slice(header + 1).reverse()) {
+    const date = /^(\d{4})\/(\d{1,2})\/(\d{1,2})$/.exec(cells[0].trim());
+    const value = Number.parseFloat(cells[col] ?? '');
+    if (date && Number.isFinite(value)) {
+      const iso = `${date[1]}-${date[2].padStart(2, '0')}-${date[3].padStart(2, '0')}`;
+      return { rate: value / 100, asOf: iso };
+    }
+  }
+  return null;
+}
+
+export async function fetchMofTenYear(): Promise<Observation> {
+  try {
+    const res = await fetch(MOF_JGB_URL, { next: { revalidate: 86400 } } as RequestInit);
+    if (!res.ok) return null;
+    return parseMofJgb(await res.text());
+  } catch {
+    return null;
+  }
+}
+
 export async function fetchRbaTenYear(): Promise<Observation> {
   try {
     const res = await fetch(RBA_F2_URL, { next: { revalidate: 86400 } } as RequestInit);
@@ -99,9 +130,10 @@ export async function fetchRbaTenYear(): Promise<Observation> {
 export type RiskFreeDeps = {
   fetchUsTenYear: () => Promise<Observation>;
   fetchRbaTenYear: () => Promise<Observation>;
+  fetchMofTenYear?: () => Promise<Observation>;
 };
 
-const LIVE_DEPS: RiskFreeDeps = { fetchUsTenYear: yahooUsTenYear, fetchRbaTenYear };
+const LIVE_DEPS: RiskFreeDeps = { fetchUsTenYear: yahooUsTenYear, fetchRbaTenYear, fetchMofTenYear };
 
 function plausible(rate: number | null): boolean {
   return rate !== null && Number.isFinite(rate) && rate >= PLAUSIBLE_RATE.min && rate <= PLAUSIBLE_RATE.max;
@@ -126,6 +158,16 @@ export async function resolveRiskFree(ticker: string, deps: RiskFreeDeps = LIVE_
       return {
         rate: rate as number,
         source: `Australian Government 10-year (RBA F2)${asOf ? `, ${asOf}` : ''}`,
+        assumed: false,
+      };
+    }
+  }
+  if (market.riskFreeSource === 'mof' && deps.fetchMofTenYear) {
+    const { rate, asOf } = unpack(await deps.fetchMofTenYear());
+    if (plausible(rate)) {
+      return {
+        rate: rate as number,
+        source: `10-year JGB (Ministry of Finance)${asOf ? `, ${asOf}` : ''}`,
         assumed: false,
       };
     }

@@ -2,7 +2,7 @@
 
 import { useSearchParams } from 'next/navigation';
 import { useEffect, useState, useSyncExternalStore } from 'react';
-import { parseRbaF2Dated, resolveRiskFree } from '@/lib/riskfree';
+import { parseMofJgb, parseRbaF2Dated, resolveRiskFree } from '@/lib/riskfree';
 import { recordingDeps, replayDeps, type Snapshot } from '@/lib/snapshot';
 import { decodeState, defaults } from '@/lib/urlstate';
 import { buildValuation, type Valuation, type ValuationDeps } from '@/lib/valuation';
@@ -18,12 +18,22 @@ async function rbaTenYear() {
   }
 }
 
+async function mofTenYear() {
+  try {
+    const res = await fetch('/api/mof-jgb');
+    return res.ok ? parseMofJgb(await res.text()) : null;
+  } catch {
+    return null;
+  }
+}
+
 function liveDeps(): ValuationDeps {
   const yahoo = browserYahoo();
   return {
     fetchTicker: yahoo.fetchTicker,
     fetchFxRate: yahoo.fetchFxRate,
-    resolveRiskFree: (t) => resolveRiskFree(t, { fetchUsTenYear: yahoo.fetchUsTenYear, fetchRbaTenYear: rbaTenYear }),
+    resolveRiskFree: (t) =>
+      resolveRiskFree(t, { fetchUsTenYear: yahoo.fetchUsTenYear, fetchRbaTenYear: rbaTenYear, fetchMofTenYear: mofTenYear }),
   };
 }
 

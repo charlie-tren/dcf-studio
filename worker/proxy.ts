@@ -17,6 +17,7 @@ const YAHOO_TTL: [RegExp, number][] = [
 
 export const RBA_F2_URL = 'https://www.rba.gov.au/statistics/tables/csv/f2-data.csv';
 const RBA_TTL = 86400;
+const MOF_JGB_URL = 'https://www.mof.go.jp/english/policy/jgbs/reference/interest_rate/jgbcme.csv';
 
 type Session = { cookie: string; crumb: string; at: number };
 let session: Session | null = null;
@@ -118,10 +119,18 @@ async function rba(wait: (p: Promise<unknown>) => void): Promise<Response> {
   }, wait);
 }
 
-/** `/api/yf?u=<yahoo url>` and `/api/rba-f2`. Null for any other path. */
+async function mof(wait: (p: Promise<unknown>) => void): Promise<Response> {
+  return cached('https://mof-cache.internal/jgbcme', RBA_TTL, async () => {
+    const res = await fetch(MOF_JGB_URL, { headers: { 'User-Agent': UA } });
+    return reply(res.body, res.status, RBA_TTL, 'text/csv; charset=utf-8');
+  }, wait);
+}
+
+/** `/api/yf?u=<yahoo url>`, `/api/rba-f2` and `/api/mof-jgb`. Null for any other path. */
 export async function handleProxy(request: Request, wait: (p: Promise<unknown>) => void): Promise<Response | null> {
   const url = new URL(request.url);
   if (url.pathname === '/api/rba-f2') return rba(wait);
+  if (url.pathname === '/api/mof-jgb') return mof(wait);
   if (url.pathname !== '/api/yf') return null;
   const u = url.searchParams.get('u');
   let target: URL;

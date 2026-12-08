@@ -23,7 +23,9 @@ export function WaccTable({
       value: w.beta.toFixed(3),
       // Three distinct states, and the reader deserves to know which one this is:
       // untouched, Blume-adjusted, or adjusted AND still clamped.
-      note: w.betaClamped
+      note: w.betaSource
+        ? `${w.betaSource}${w.betaClamped ? ', clamped' : ''}`
+        : w.betaClamped
         ? `Clamped from a reported ${w.rawBeta?.toFixed(3)}`
         : w.betaAdjusted
           ? `Reported ${w.rawBeta?.toFixed(3)}, pulled toward 1.0 (Blume)`

@@ -404,9 +404,8 @@ export async function buildWorkbook(v: Valuation): Promise<ExcelJS.Buffer> {
   note(a.getCell(`C${w.cod}`), v.wacc.costOfDebtSource);
   note(
     a.getCell(`C${w.beta}`),
-    v.wacc.betaClamped
-      ? `Clamped from a reported ${v.wacc.rawBeta?.toFixed(3)}`
-      : 'As reported'
+    v.wacc.betaSource ??
+      (v.wacc.betaClamped ? `Clamped from a reported ${v.wacc.rawBeta?.toFixed(3)}` : 'As reported')
   );
 
   sectionHeading(a, 28, 'Base year');
