@@ -49,7 +49,7 @@ const UNIVERSE = 'https://charlietrenorden.com/crosscheck/tickers.json';
 const CONCURRENCY = 4;
 const RETRY_PAUSE_MS = 60_000;
 
-type Row = { ticker: string; ratio: number; price: number; currency: string };
+type Row = { ticker: string; name: string; ratio: number; price: number; currency: string };
 
 async function pool<T, R>(items: T[], n: number, fn: (item: T) => Promise<R>): Promise<R[]> {
   const out: R[] = new Array(items.length);
@@ -105,6 +105,7 @@ async function main() {
       }
       return {
         ticker,
+        name: v.fundamentals.name,
         ratio: Number(ratio.toFixed(4)),
         // The price the ratio was struck against, in the quote currency. Published so a
         // consumer can record it daily and, later, plot what the score DID against what
@@ -171,6 +172,7 @@ async function main() {
         could_not_model: failed,
         ratios: Object.fromEntries(rows.map((r) => [r.ticker, r.ratio])),
         prices: Object.fromEntries(rows.map((r) => [r.ticker, [r.price, r.currency]])),
+        names: Object.fromEntries(rows.map((r) => [r.ticker, r.name])),
       },
       null,
       1

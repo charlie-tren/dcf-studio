@@ -15,7 +15,7 @@ import { TickerSearch } from './TickerSearch';
  */
 export function SiteHeader() {
   const pathname = usePathname();
-  const onCompanyPage = pathname !== '/' && pathname !== '/methodology';
+  const onCompanyPage = pathname !== '/' && pathname !== '/methodology' && pathname !== '/top';
 
   return (
     <header className="border-b border-[var(--border)]">
@@ -38,6 +38,12 @@ export function SiteHeader() {
           </div>
         )}
         <nav className="flex items-center gap-6 text-sm">
+          <Link
+            href="/top"
+            className="text-[var(--text-dim)] transition-colors hover:text-[var(--text)]"
+          >
+            Top 50
+          </Link>
           <Link
             href="/methodology"
             className="text-[var(--text-dim)] transition-colors hover:text-[var(--text)]"
