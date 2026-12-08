@@ -111,6 +111,35 @@ describe('buildScenario - base growth path', () => {
     for (const s of steps) expect(s).toBeCloseTo(steps[0] as number, 10);
   });
 
+  it('fades from the consensus year nearer terminal growth, so a one-year step is counted once', () => {
+    // KMB 09/12/2026: the Kenvue deal put +1y revenue 70% above 0y, and fading from
+    // that rate compounded the acquisition for eight more years (value 5.4x price).
+    const f0 = fundamentals('MSFT');
+    const latest = historicalDrivers(f0).latestRevenue;
+    const f = {
+      ...f0,
+      analystRevenue: [
+        { period: '0y', revenue: latest * 1.1, analysts: 10 },
+        { period: '+1y', revenue: latest * 1.1 * 1.7, analysts: 10 },
+      ],
+    };
+    const base = buildScenario(f, 'base', 10, 0.09).assumptions;
+    expect(base.revenueGrowth[0]).toBeCloseTo(0.1, 10);
+    expect(base.revenueGrowth[1]).toBeCloseTo(0.5, 10);
+    expect(base.revenueGrowth[2]).toBeCloseTo(0.1 + (base.terminalGrowth - 0.1) / 8, 10);
+
+    // A one-year fall is a step too.
+    const dip = {
+      ...f0,
+      analystRevenue: [
+        { period: '0y', revenue: latest * 0.7, analysts: 10 },
+        { period: '+1y', revenue: latest * 0.7 * 1.05, analysts: 10 },
+      ],
+    };
+    const d = buildScenario(dip, 'base', 10, 0.09).assumptions;
+    expect(d.revenueGrowth[2]).toBeCloseTo(0.05 + (d.terminalGrowth - 0.05) / 8, 10);
+  });
+
   it('starts from the historical rate where there is no analyst coverage', () => {
     const f = { ...fundamentals('MSFT'), analystRevenue: [] };
     const base = buildScenario(f, 'base', 10, 0.09).assumptions;

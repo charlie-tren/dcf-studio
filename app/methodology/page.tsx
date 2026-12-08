@@ -47,16 +47,20 @@ FCFF(t)    = NOPAT(t) + D&A(t) - Capex(t) - change in NWC(t)`}</pre>
 Cost of debt   = interest expense / average total debt
 WACC           = E/V x Re + D/V x Rd x (1 - tax rate)`}</pre>
         <p className="leading-relaxed text-[var(--text-dim)]">
-          Risk-free rates are sourced live for the US (10-year Treasury) and Australia (RBA F2 table,
-          the 10-year Australian Government series). Every other market uses a documented assumption,
-          labelled as such on the model page. The equity risk premium is Damodaran&apos;s for January
-          2026: 4.23% implied by the S&amp;P 500, plus a country risk premium outside the Aaa-rated
-          markets.
+          Risk-free rates are sourced live for the US (10-year Treasury), Australia (RBA F2 table,
+          the 10-year Australian Government series) and Japan (10-year JGB, Ministry of Finance).
+          Every other market uses a documented assumption, labelled as such on the model page. The
+          equity risk premium is Damodaran&apos;s for January 2026: 4.23% implied by the S&amp;P 500,
+          plus a country risk premium outside the Aaa-rated markets.
+        </p>
+        <p className="leading-relaxed text-[var(--text-dim)]">
+          Beta is Damodaran&apos;s industry beta for the company&apos;s region (January 2026),
+          relevered at the company&apos;s own debt; banks and insurers take the industry&apos;s
+          levered beta.
         </p>
         <p className="leading-relaxed text-[var(--text-dim)]">
           Two guards apply, because reported inputs are sometimes not what they claim to be. Beta is
-          clamped to a range of 0.3 to 2.5: reported betas are occasionally negative, and a cost of
-          equity below the risk-free rate is not a defensible discount rate. The cost of debt never
+          clamped to a range of 0.3 to 2.5. The cost of debt never
           falls below what a lender would charge for the company&apos;s interest cover: the risk-free
           rate plus the default spread for the rating that cover implies (Damodaran&apos;s table,
           January 2026), so a company still paying 2020&apos;s coupons is not priced like the
@@ -111,8 +115,8 @@ WACC           = E/V x Re + D/V x Rd x (1 - tax rate)`}</pre>
         <ul className="list-disc space-y-2 pl-5 leading-relaxed text-[var(--text-dim)]">
           <li>
             <strong>Base</strong> - analyst revenue estimates for the first two years, then fading in a
-            straight line to terminal growth by the last year (from the historical growth rate where
-            there is no coverage). Mean EBIT margin, mean capex and D&amp;A as a share of revenue, and
+            straight line to terminal growth by the last year, from whichever of the two years is nearer
+            terminal growth (from the historical growth rate where there is no coverage). Mean EBIT margin, mean capex and D&amp;A as a share of revenue, and
             the median effective tax rate, from the company&apos;s own reported history.
           </li>
           <li>
@@ -185,9 +189,10 @@ WACC           = E/V x Re + D/V x Rd x (1 - tax rate)`}</pre>
       <section className="space-y-3">
         <h2 className="pt-2 text-xl font-semibold text-white">Data sources</h2>
         <p className="leading-relaxed text-[var(--text-dim)]">
-          Statements, prices, betas, analyst estimates and FX from Yahoo Finance. Australian
-          risk-free rates from the Reserve Bank of Australia (F2, capital market yields). Both are
-          free sources and neither is guaranteed accurate or current.
+          Statements, prices, analyst estimates and FX from Yahoo Finance. Industry betas from
+          Aswath Damodaran. Australian risk-free rates from the Reserve Bank of Australia (F2,
+          capital market yields), Japanese from the Ministry of Finance. All are free sources and
+          none is guaranteed accurate or current.
         </p>
       </section>
 

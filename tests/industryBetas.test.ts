@@ -1,42 +1,59 @@
 import { describe, it, expect } from 'vitest';
-import { bottomUpBeta, JAPAN_INDUSTRIES } from '@/lib/industryBetas';
+import { readFileSync } from 'node:fs';
+import { betaRegion, bottomUpBeta } from '@/lib/industryBetas';
+import { INDUSTRY_BETAS } from '@/lib/industryBetaData';
 import { buildWacc } from '@/lib/wacc';
 import { buildValuation } from '@/lib/valuation';
-import { readFileSync } from 'node:fs';
 
-const MARKET = JAPAN_INDUSTRIES['Total Market (without financials)'].unleveredCash;
+const JP = INDUSTRY_BETAS.Japan;
+const MARKET = 'Total Market (without financials)';
 
 describe('bottomUpBeta', () => {
   it('relevers the cash-corrected industry beta at the company D/E', () => {
-    const b = bottomUpBeta('Beverages - Wineries & Distilleries', 96.7 / 539.8, 0.305)!;
-    expect(b.beta).toBeCloseTo(0.505627 * (1 + 0.695 * (96.7 / 539.8)), 5);
+    const b = bottomUpBeta('Japan', 'Beverages - Wineries & Distilleries', 96.7 / 539.8, 0.305);
+    expect(b.beta).toBeCloseTo(JP['Beverage (Alcoholic)'].unleveredCash * (1 + 0.695 * (96.7 / 539.8)), 9);
     expect(b.industry).toBe('Beverage (Alcoholic)');
+    expect(b.source).toMatch(/Japan/);
   });
 
   it('uses the published levered beta for financials', () => {
-    const b = bottomUpBeta('Banks - Regional', 9, 0.305)!;
-    expect(b.beta).toBeCloseTo(1.316693, 5);
+    expect(bottomUpBeta('Japan', 'Banks - Regional', 9, 0.305).beta).toBeCloseTo(JP['Banks (Regional)'].levered, 9);
   });
 
-  it('falls back to the whole market when the industry is thin or out of range', () => {
-    expect(bottomUpBeta('Aerospace & Defense', 0, 0.305)!.industry).toBe('Total Market (without financials)');
-    expect(bottomUpBeta('Beverages - Non-Alcoholic', 0, 0.305)!.beta).toBeCloseTo(MARKET, 5);
-    expect(bottomUpBeta('Shell Companies', 0, 0.305)!.beta).toBeCloseTo(MARKET, 5);
-    expect(bottomUpBeta(null, 0.5, 0.305)!.beta).toBeCloseTo(MARKET * (1 + 0.695 * 0.5), 5);
+  it('takes the global row when the regional one is thin or out of range', () => {
+    const aero = bottomUpBeta('Japan', 'Aerospace & Defense', 0, 0.305);
+    expect(aero.beta).toBeCloseTo(INDUSTRY_BETAS.Global['Aerospace/Defense'].unleveredCash, 9);
+    expect(aero.source).toMatch(/global/i);
+    const soft = bottomUpBeta('Japan', 'Beverages - Non-Alcoholic', 0, 0.305);
+    expect(soft.beta).toBeCloseTo(INDUSTRY_BETAS.Global['Beverage (Soft)'].unleveredCash, 9);
+  });
+
+  it('falls back to the regional market when the industry is unknown', () => {
+    expect(bottomUpBeta('Japan', 'Shell Companies', 0, 0.305).beta).toBeCloseTo(JP[MARKET].unleveredCash, 9);
+    expect(bottomUpBeta('US', null, 0.5, 0.21).beta).toBeCloseTo(INDUSTRY_BETAS.US[MARKET].unleveredCash * (1 + 0.79 * 0.5), 9);
+  });
+
+  it('maps each listing to its region', () => {
+    expect(betaRegion('')).toBe('US');
+    expect(betaRegion('T')).toBe('Japan');
+    expect(betaRegion('AX')).toBe('Rest');
+    expect(betaRegion('L')).toBe('Europe');
+    expect(betaRegion('HK')).toBe('Emerging');
+    expect(betaRegion('XX')).toBe('Global');
   });
 });
 
-describe('a Tokyo listing through the full valuation', () => {
+describe('a listing through the full valuation', () => {
   const deps = {
     fetchTicker: async () => JSON.parse(readFileSync('tests/fixtures/MSFT.json', 'utf8')),
     fetchFxRate: async () => 1,
     resolveRiskFree: async () => ({ rate: 0.0277, source: 'test', assumed: false }),
   };
-  it('takes the industry beta in Tokyo and the regression beta elsewhere', async () => {
+  it('takes its region\'s industry beta', async () => {
     const jp = await buildValuation('MSFT.T', { scenario: 'base', horizonYears: 10 }, deps);
-    expect(jp.wacc.betaSource).toMatch(/^Software \(System & Application\)/);
+    expect(jp.wacc.betaSource).toMatch(/^Software \(System & Application\).*Japan/);
     const us = await buildValuation('MSFT', { scenario: 'base', horizonYears: 10 }, deps);
-    expect(us.wacc.betaSource).toBeUndefined();
+    expect(us.wacc.betaSource).toMatch(/^Software \(System & Application\).*US/);
   });
 });
 

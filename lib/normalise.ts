@@ -433,9 +433,29 @@ export function normalise(ticker: string, raw: RawTicker): Fundamentals {
     marketCap,
     rawBeta: asNumber(nested(raw.quote.defaultKeyStatistics, ['beta'])),
     analystRevenue,
-    bridge: equityBridge(rows[0], raw.quarterBalance, years[0], flags),
+    bridge: inQuotedUnits(equityBridge(rows[0], raw.quarterBalance, years[0], flags), raw, flags),
     flags,
   };
+}
+
+/**
+ * A CDI or depositary line trades in fractions of a share (RMD.AX: ten CDIs to a
+ * NYSE share), while the accounts count whole shares. Yahoo's share count is in
+ * the units the line trades in, so a whole-number multiple of the accounts' count
+ * is the units-per-share ratio.
+ */
+function inQuotedUnits(bridge: EquityBridge, raw: RawTicker, flags: DataQualityFlag[]): EquityBridge {
+  const quoted = asNumber(nested(raw.quote.defaultKeyStatistics, ['sharesOutstanding']));
+  if (!quoted || bridge.shares <= 0) return bridge;
+  const ratio = quoted / bridge.shares;
+  const units = Math.round(ratio);
+  if (units < 2 || Math.abs(ratio / units - 1) > 0.03) return bridge;
+  flags.push({
+    code: 'DEPOSITARY_UNITS',
+    severity: 'info',
+    message: `This line trades in depositary units, ${units} to a share, so the value is per unit.`,
+  });
+  return { ...bridge, shares: bridge.shares * units };
 }
 
 /**

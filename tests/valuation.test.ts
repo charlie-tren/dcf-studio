@@ -76,9 +76,20 @@ describe('buildValuation', () => {
   });
 
   it('merges flags from the normaliser, the scenario builder and the WACC guard', async () => {
-    const v = await buildValuation('SHEL.L', { scenario: 'base', horizonYears: 5 }, deps('SHEL.L', 0.79));
+    // A price a hundredth of the real one relevers the industry beta past the ceiling.
+    const d = deps('SHEL.L', 0.79);
+    const price = (await d.fetchTicker()).quote.price as Record<string, number>;
+    price.regularMarketPrice /= 100;
+    const v = await buildValuation('SHEL.L', { scenario: 'base', horizonYears: 5 }, d);
     expect(v.flags.some((x) => x.code === 'BETA_CLAMPED')).toBe(true);
     expect(v.flags.some((x) => x.code === 'CURRENCY_MISMATCH')).toBe(true);
+  });
+
+  it('weights the WACC with market cap in the reporting currency, like the debt', async () => {
+    // SHEL.L reports in USD and trades in pence; Yahoo's market cap is in GBP.
+    const v = await buildValuation('SHEL.L', { scenario: 'base', horizonYears: 5 }, deps('SHEL.L', 0.79));
+    const usd = (v.fundamentals.price / 100 / 0.79) * v.fundamentals.bridge.shares;
+    expect(v.wacc.marketCap).toBeCloseTo(usd, -3);
   });
 
   it('surfaces engine warnings as flags rather than dropping them', async () => {

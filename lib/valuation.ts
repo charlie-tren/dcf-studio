@@ -8,7 +8,7 @@ import { resolveRiskFree as liveResolveRiskFree, type RiskFree } from './riskfre
 import { buildScenario } from './scenarios';
 import { sensitivityGrid, type SensitivityGrid } from './sensitivity';
 import { buildWacc } from './wacc';
-import { bottomUpBeta } from './industryBetas';
+import { betaRegion, bottomUpBeta } from './industryBetas';
 import {
   fetchFxRate as liveFetchFxRate,
   fetchTicker as liveFetchTicker,
@@ -189,30 +189,38 @@ export function valueFundamentals(
   // scenario once with a placeholder discount rate purely to obtain the tax
   // rate, then rebuild with the real WACC. Cheap, and it keeps both modules
   // ignorant of each other.
-  const provisional = buildScenario(fundamentals, request.scenario, request.horizonYears, riskFree.rate);
+  const fxContext = {
+    reportingCurrency: fundamentals.reportingCurrency,
+    quoteCurrency: fundamentals.quoteCurrency,
+    fxRate,
+  };
+  // Yahoo's market cap is in the trading currency; the debt it is weighed against
+  // is in the reporting currency.
+  const marketCap =
+    priceInReportingCurrency(fundamentals.price, fxContext) * fundamentals.bridge.shares || fundamentals.marketCap;
+  const inReporting = { ...fundamentals, marketCap };
+  const provisional = buildScenario(inReporting, request.scenario, request.horizonYears, riskFree.rate);
 
+  const bottomUp = bottomUpBeta(
+    betaRegion(market.suffix),
+    fundamentals.industry,
+    marketCap > 0 ? latest.totalDebt.value / marketCap : 0,
+    provisional.assumptions.taxRate
+  );
   const wacc = buildWacc({
     riskFree,
     equityRiskPremium: market.equityRiskPremium,
     rawBeta: fundamentals.rawBeta,
-    marketCap: fundamentals.marketCap,
+    marketCap,
     totalDebt: latest.totalDebt.value,
     interestExpense: latest.interestExpense?.value ?? null,
     priorTotalDebt: prior.totalDebt.value,
     taxRate: provisional.assumptions.taxRate,
     ebit: latest.ebit.value,
-    // Yahoo regresses every stock on the S&P 500, which says little about a Tokyo listing.
-    bottomUp:
-      market.suffix === 'T'
-        ? bottomUpBeta(
-            fundamentals.industry,
-            fundamentals.marketCap > 0 ? latest.totalDebt.value / fundamentals.marketCap : 0,
-            provisional.assumptions.taxRate
-          )
-        : undefined,
+    bottomUp,
   });
 
-  const scenario = buildScenario(fundamentals, request.scenario, request.horizonYears, wacc.wacc);
+  const scenario = buildScenario(inReporting, request.scenario, request.horizonYears, wacc.wacc);
   const overrides = request.overrides ?? {};
   const assumptions: Assumptions = { ...scenario.assumptions, ...overrides };
 
@@ -230,12 +238,6 @@ export function valueFundamentals(
     growthStep: 0.005,
   });
 
-  // One conversion, at the very end. Everything above is in reporting currency.
-  const fxContext = {
-    reportingCurrency: fundamentals.reportingCurrency,
-    quoteCurrency: fundamentals.quoteCurrency,
-    fxRate,
-  };
   const isFinancial = fundamentals.flags.some((f) => f.code === 'FINANCIAL_SECTOR');
   const er = isFinancial
     ? excessReturns(fundamentals, wacc.costOfEquity, assumptions.horizonYears, assumptions.terminalGrowth)
@@ -267,11 +269,11 @@ export function valueFundamentals(
       ),
     ...(er ? [] : scenario.flags),
   ];
-  if (wacc.betaClamped && !wacc.betaSource) {
+  if (wacc.betaClamped) {
     flags.push({
       code: 'BETA_CLAMPED',
       severity: 'warn',
-      message: `Beta of ${wacc.rawBeta?.toFixed(3)} is not usable in a cost of equity. Clamped to ${wacc.beta.toFixed(2)}.`,
+      message: `The industry beta relevered at this debt load is ${bottomUp.beta.toFixed(2)}, not usable in a cost of equity. Clamped to ${wacc.beta.toFixed(2)}.`,
     });
   }
   if (wacc.riskFreeAssumed) {

@@ -239,6 +239,24 @@ describe('normalise - non-ordinary lines', () => {
     expect(flag?.message).toMatch(/hybrid|preference|note/i);
   });
 
+  it('counts shares in the units the line trades in when they are depositary units', () => {
+    // RMD.AX trades in CDIs, ten to a NYSE share: Yahoo's share count is 1.41bn
+    // CDIs against 141m shares in the accounts, which put the value at 8x the price.
+    const raw = fixture('MSFT');
+    const shares = normalise('MSFT', raw).bridge.shares;
+    const stats = (raw.quote.defaultKeyStatistics ?? {}) as Record<string, unknown>;
+    const cdi: RawTicker = {
+      ...raw,
+      quote: { ...raw.quote, defaultKeyStatistics: { ...stats, sharesOutstanding: shares * 10 * 1.004 } },
+    };
+    const f = normalise('MSFT.AX', cdi);
+    expect(f.bridge.shares).toBeCloseTo(shares * 10, 0);
+    expect(f.flags.find((x) => x.code === 'DEPOSITARY_UNITS')?.message).toMatch(/10/);
+    for (const t of ['MSFT', 'CBA.AX', 'BHP.AX', 'SHEL.L']) {
+      expect(normalise(t, fixture(t)).flags.some((x) => x.code === 'DEPOSITARY_UNITS'), t).toBe(false);
+    }
+  });
+
   it('does not flag an ordinary line that reports a market cap', () => {
     for (const t of ['MSFT', 'CBA.AX', 'BHP.AX', 'SHEL.L']) {
       const f = normalise(t, fixture(t));

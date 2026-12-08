@@ -257,7 +257,13 @@ function baseGrowthPath(
   const consensus = f.analystRevenue.length > 0 ? consensusGrowthPath(f, d, horizon).path : [];
   const covered = Math.min(f.analystRevenue.length, horizon - 1);
   const first = consensus.slice(0, covered);
-  const from = covered > 0 ? first[covered - 1] : d.revenueCagr;
+  // The consensus year nearer terminal growth, not the last: an acquisition or a new
+  // mine is a one-year step, and fading from it compounded the step for the rest of the
+  // horizon (KMB's Kenvue deal put it at 5.4x its price, 09/12/2026).
+  const from =
+    covered > 0
+      ? first.reduce((a, b) => (Math.abs(b - terminalGrowth) < Math.abs(a - terminalGrowth) ? b : a))
+      : d.revenueCagr;
   const rest = horizon - covered;
   const fade = Array.from({ length: rest }, (_, i) => from + (terminalGrowth - from) * ((i + 1) / rest));
   return [...first, ...fade];

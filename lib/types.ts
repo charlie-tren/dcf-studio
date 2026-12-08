@@ -26,7 +26,8 @@ export type DataQualityCode =
   | 'STALE_DATA'
   | 'NOT_ORDINARY_EQUITY'
   | 'DEBT_UNREPORTED'
-  | 'QUARTER_BALANCE';
+  | 'QUARTER_BALANCE'
+  | 'DEPOSITARY_UNITS';
 
 export type DataQualityFlag = {
   code: DataQualityCode;
