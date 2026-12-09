@@ -525,3 +525,12 @@ describe('runDcf - minority interests at value, not book', () => {
     expect(r.gordon.equityValue).toBeCloseTo(plain.gordon.equityValue, 8);
   });
 });
+
+describe('runDcf - minorities in deficit', () => {
+  it('counts a deficit at book as no claim, not as value owed to the parent', () => {
+    // WYNN 10/12/2026: minorities at -0.8bn book had added 0.8bn to equity; 0.19 -> 0.10x without it.
+    const plain = runDcf(REF_INPUTS, REF_ASSUMPTIONS);
+    const r = runDcf({ ...REF_INPUTS, netDebt: REF_INPUTS.netDebt - 40, minorities: { book: -40, earningsShare: 0 } }, REF_ASSUMPTIONS);
+    expect(r.gordon.equityValue).toBeCloseTo(plain.gordon.equityValue, 8);
+  });
+});

@@ -267,7 +267,8 @@ function exitMultipleTerminal(finalYear: ForecastYear, a: Assumptions): Terminal
 
 function bridge(pvExplicit: number, terminal: TerminalValue, inputs: DcfInputs): ValuationByMethod {
   const enterpriseValue = pvExplicit + terminal.presentValue;
-  // Minorities at the larger of book and their share of equity value (lib/normalise.ts, 10/12/2026).
+  // Minorities at the larger of book and their share of equity value (lib/normalise.ts, 10/12/2026);
+  // a deficit at book counts as no claim (WYNN -0.8bn: 0.19 -> 0.10x).
   const m = inputs.minorities;
   const uplift = m ? Math.max(m.earningsShare * (enterpriseValue - inputs.netDebt + m.book) - m.book, 0) : 0;
   const equityValue = enterpriseValue - inputs.netDebt - uplift;
