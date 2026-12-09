@@ -196,6 +196,23 @@ describe('normalise - sector and quality flags', () => {
     expect(f.rawBeta).toBeLessThan(0);
   });
 
+  it('converts analyst revenue quoted in the trading currency to the reporting currency', () => {
+    // Perseus, 09/12/2026: USD accounts, AUD estimates, so year one read +84% and hit the cap.
+    const raw = fixture('BHP.AX');
+    const fx = 1.52;
+    for (const t of raw.quote.earningsTrend!.trend as any[]) {
+      const r = t.revenueEstimate;
+      if (!r) continue;
+      r.avg *= fx;
+      r.yearAgoRevenue *= fx;
+      r.revenueCurrency = 'AUD';
+    }
+    const f = normalise('BHP.AX', raw);
+    const [y1, y2] = f.analystRevenue;
+    expect(y1.revenue / 51262000000 - 1).toBeCloseTo(0.1302, 3);
+    expect(y2.revenue / y1.revenue - 1).toBeCloseTo(-0.0198, 3);
+  });
+
   it('records analyst revenue estimates', () => {
     const f = normalise('MSFT', fixture('MSFT'));
     expect(f.analystRevenue.length).toBeGreaterThan(0);

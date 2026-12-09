@@ -389,12 +389,22 @@ export function normalise(ticker: string, raw: RawTicker): Fundamentals {
     });
   }
 
-  const trend = (nested(raw.quote.earningsTrend, ['trend']) as Record<string, unknown>[]) ?? [];
+  const trend = ((nested(raw.quote.earningsTrend, ['trend']) as Record<string, unknown>[]) ?? []).filter((t) =>
+    ['0y', '+1y'].includes(String(t.period))
+  );
+  // Some USD reporters on the ASX carry estimates in AUD (Perseus, Stanmore, Regis; Fortescue and
+  // Woodside do not). Rescale on the year-ago figure, which keeps the analysts' growth rates exactly.
+  const yearOne = trend.find((t) => t.period === '0y');
+  const estimateCurrency = nested(yearOne, ['revenueEstimate', 'revenueCurrency']);
+  const yearAgo = asNumber(nested(yearOne, ['revenueEstimate', 'yearAgoRevenue']));
+  const toReporting =
+    estimateCurrency && estimateCurrency !== reportingCurrency && yearAgo && years[0]?.revenue.value > 0
+      ? years[0].revenue.value / yearAgo
+      : 1;
   const analystRevenue = trend
-    .filter((t) => ['0y', '+1y'].includes(String(t.period)))
     .map((t) => ({
       period: String(t.period),
-      revenue: asNumber(nested(t, ['revenueEstimate', 'avg'])) ?? 0,
+      revenue: (asNumber(nested(t, ['revenueEstimate', 'avg'])) ?? 0) * toReporting,
       analysts: asNumber(nested(t, ['revenueEstimate', 'numberOfAnalysts'])) ?? 0,
     }))
     .filter((t) => t.revenue > 0);

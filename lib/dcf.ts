@@ -298,7 +298,7 @@ export function runDcf(inputs: DcfInputs, a: Assumptions): DcfResult {
   // investment included, and it would trip this on a company with no gap at all.
   if (a.terminalCapexEqualsDA && a.capexPctRevenue > a.daPctRevenue * 1.25) {
     warnings.push(
-      `Capital expenditure runs at ${(a.capexPctRevenue * 100).toFixed(1)}% of revenue against depreciation of ${(a.daPctRevenue * 100).toFixed(1)}%. A perpetuity has to be a steady state, so the forecast tapers capex to maintenance at depreciation plus the reinvestment terminal growth requires (g/ROIC of NOPAT), and the terminal year carries on from there. The bridge is shown under Terminal Value.`
+      `Capital expenditure runs at ${(a.capexPctRevenue * 100).toFixed(1)}% of revenue against depreciation of ${(a.daPctRevenue * 100).toFixed(1)}%. The forecast tapers it to a steady state of depreciation plus the reinvestment terminal growth needs.`
     );
   }
   if (forecast.some((y) => y.fcff < 0)) {
