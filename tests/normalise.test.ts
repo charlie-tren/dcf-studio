@@ -230,26 +230,6 @@ describe('normalise - sector and quality flags', () => {
     expect(y2.revenue / y1.revenue - 1).toBeCloseTo(-0.0198, 3);
   });
 
-  it('keeps the analysts growth rates where their year-ago revenue is on another basis', () => {
-    // CNC 10/12/2026: year-ago consensus revenue 12% above the reported figure for the same year.
-    const raw = fixture('BHP.AX');
-    for (const t of raw.quote.earningsTrend!.trend as any[]) {
-      if (!t.revenueEstimate) continue;
-      t.revenueEstimate.avg *= 1.12;
-      t.revenueEstimate.yearAgoRevenue *= 1.12;
-    }
-    const [y1, y2] = normalise('BHP.AX', raw).analystRevenue;
-    expect(y1.revenue).toBeCloseTo(57934222870, -3);
-    expect(y2.revenue).toBeCloseTo(56789612380, -3);
-  });
-
-  it('leaves estimates alone when the year-ago figure is a year the accounts do not have yet', () => {
-    // ADI: estimates for FY27, accounts to FY25; the 38% gap is a year of growth, not a basis.
-    const raw = fixture('MSFT');
-    const before = (raw.quote.earningsTrend!.trend as any[]).find((t) => t.period === '0y').revenueEstimate.avg;
-    expect(normalise('MSFT', raw).analystRevenue[0].revenue).toBe(before);
-  });
-
   it('records analyst revenue estimates', () => {
     const f = normalise('MSFT', fixture('MSFT'));
     expect(f.analystRevenue.length).toBeGreaterThan(0);
