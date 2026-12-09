@@ -34,7 +34,7 @@ export function ExcessReturnsPanel({
       <dl className="mt-3 flex flex-wrap gap-x-8 gap-y-2 text-sm">
         {[
           ['Return on equity', pct(er.roe, 1)],
-          ['Payout', pct(er.payout, 0)],
+          ['Payout incl. buybacks', pct(er.payout, 0)],
           ['Cost of equity', pct(er.costOfEquity, 2)],
           // Only where the ceiling binds; otherwise it repeats the first figure.
           ...(er.roe > er.costOfEquity + ROE_SPREAD_CEILING

@@ -2,7 +2,7 @@ import JSZip from 'jszip';
 import ExcelJS from 'exceljs';
 import { capexPctForYear, steadyStateCapexPct } from './dcf';
 import { majorCurrency, quoteConversionFactor } from './fx';
-import { ROE_SPREAD_CEILING } from './excessReturns';
+import { paidOut, ROE_SPREAD_CEILING } from './excessReturns';
 import { FLAG_LABEL, FLAG_ORDER } from './types';
 import type { Valuation } from './valuation';
 
@@ -976,8 +976,8 @@ export async function buildBankWorkbook(v: Valuation): Promise<ExcelJS.Buffer> {
   x.getCell('A2').value = 'DCF Studio - excess returns over book equity';
   x.getCell('A2').font = { color: { argb: GREY } };
 
-  // Source data rows: four reported lines from row 5, then ROE and payout per year.
-  const srow = { ni: 5, book: 6, div: 7, shares: 8, roe: 9, payout: 10 };
+  // Source data rows: five reported lines from row 5, then ROE and payout per year.
+  const srow = { ni: 5, book: 6, div: 7, shares: 8, buybacks: 9, roe: 10, payout: 11 };
   const roeByYear: (number | null)[] = hist.map((y, i) => {
     const ni = y.netIncomeCommon?.value;
     const opening = hist[i + 1]?.bookEquity?.value;
@@ -985,8 +985,8 @@ export async function buildBankWorkbook(v: Valuation): Promise<ExcelJS.Buffer> {
   });
   const payoutByYear: (number | null)[] = hist.map((y, i) => {
     const ni = y.netIncomeCommon?.value;
-    const paid = y.dividendsPaid?.value;
-    return roeByYear[i] !== null && ni !== undefined && ni > 0 && paid !== undefined ? paid / ni : null;
+    const paid = paidOut(y);
+    return roeByYear[i] !== null && ni !== undefined && ni > 0 && paid !== null ? paid / ni : null;
   });
 
   const inp = {
@@ -999,7 +999,7 @@ export async function buildBankWorkbook(v: Valuation): Promise<ExcelJS.Buffer> {
   label(x, inp.beta, 'Beta');
   label(x, inp.ke, 'Cost of equity');
   label(x, inp.roe, 'Return on equity, median');
-  label(x, inp.payout, 'Payout, median');
+  label(x, inp.payout, 'Payout incl. buybacks, median');
   label(x, inp.ceiling, 'Return on equity ceiling over cost of equity');
   label(x, inp.g, 'Terminal growth');
   label(x, inp.book, `Book equity (${millions(ccy)})`);
@@ -1108,6 +1108,7 @@ export async function buildBankWorkbook(v: Valuation): Promise<ExcelJS.Buffer> {
       ['Book equity', (y) => ({ value: y.bookEquity?.value ?? null, note: y.bookEquity?.provenance.sourceField ?? 'not reported' })],
       ['Dividends paid', (y) => ({ value: y.dividendsPaid?.value ?? null, note: y.dividendsPaid?.provenance.sourceField ?? 'not reported' })],
       ['Diluted shares', (y) => ({ value: y.shares.value, note: y.shares.provenance.sourceField })],
+      ['Buybacks', (y) => ({ value: y.buybacks?.value ?? null, note: y.buybacks?.provenance.sourceField ?? 'not reported' })],
     ],
     (src, _first, years) => {
       label(src, srow.roe, 'Return on opening equity');
@@ -1127,7 +1128,7 @@ export async function buildBankWorkbook(v: Valuation): Promise<ExcelJS.Buffer> {
         maybe(
           src,
           `${c}${srow.payout}`,
-          `IF(AND(ISNUMBER(${c}${srow.roe}),N(${c}${srow.ni})>0,ISNUMBER(${c}${srow.div})),${c}${srow.div}/${c}${srow.ni},"")`,
+          `IF(AND(ISNUMBER(${c}${srow.roe}),N(${c}${srow.ni})>0,OR(ISNUMBER(${c}${srow.div}),ISNUMBER(${c}${srow.buybacks}))),(N(${c}${srow.div})+N(${c}${srow.buybacks}))/${c}${srow.ni},"")`,
           RATE,
           payoutByYear[i]
         );

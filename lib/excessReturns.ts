@@ -1,4 +1,4 @@
-import type { Fundamentals } from './types';
+import type { FiscalYear, Fundamentals } from './types';
 
 /**
  * Excess-returns valuation for banks and insurers: book equity plus the present
@@ -14,7 +14,7 @@ import type { Fundamentals } from './types';
  *
  * The drivers, all from the company's own history:
  * - ROE is net income to common over OPENING book equity, median across years.
- * - Book grows at ROE x retention, fading to terminal growth by the final year.
+ * - Book grows at ROE x retention after dividends and buybacks, fading to terminal growth by the final year.
  * - ROE fades towards min(ROE, cost of equity + 5pp). Holding it flat put two insurers
  *   at peak-cycle returns (Allstate 29%, Progressive 43%) in perpetuity, at 4.7x and 3.5x
  *   price; fading all the way to the cost of equity assumed no bank keeps any franchise
@@ -55,6 +55,17 @@ function median(values: number[]): number {
   return s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2;
 }
 
+/**
+ * Dividends plus buybacks: both leave the book. Dividends alone (to 10/12/2026) had GL paying out
+ * 7% of earnings while it spent another 76% on buybacks, so book compounded at the 20% cap with
+ * ROE still high. On the cached Top 50 data: GL 1.64 -> 1.19x, AFL 1.46 -> 1.10, HIG 1.47 -> 1.20,
+ * ACGL 2.07 -> 1.81, EG 2.01 -> 1.93, CINF 1.59 -> 1.55.
+ */
+export function paidOut(y: FiscalYear): number | null {
+  if (!y.dividendsPaid && !y.buybacks) return null;
+  return (y.dividendsPaid?.value ?? 0) + (y.buybacks?.value ?? 0);
+}
+
 /** Null where the history cannot support the model: no book, no earnings, a loss. */
 export function excessReturns(
   f: Fundamentals,
@@ -75,8 +86,8 @@ export function excessReturns(
     const opening = years[i + 1].bookEquity?.value;
     if (ni === undefined || opening === undefined || opening <= 0) continue;
     roes.push(ni / opening);
-    const paid = years[i].dividendsPaid?.value;
-    if (ni > 0 && paid !== undefined) payouts.push(paid / ni);
+    const paid = paidOut(years[i]);
+    if (ni > 0 && paid !== null) payouts.push(paid / ni);
   }
   if (roes.length === 0) return null;
   const roe = median(roes);
