@@ -154,7 +154,7 @@ WACC           = E/V x Re + D/V x Rd x (1 - tax rate)`}</pre>
           <li>
             <strong>Banks and insurers.</strong> Valued on excess returns instead: book equity plus
             the present value of return on equity above the cost of equity, with ROE at its
-            historical median fading to no more than 5 points above the cost of equity and book growing at ROE times what is kept after dividends and buybacks.
+            historical median fading to no more than 5 points above the cost of equity and book growing at ROE times retention.
             Four years of history is a short read of an insurer&apos;s underwriting cycle.
           </li>
           <li>

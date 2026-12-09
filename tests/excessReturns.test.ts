@@ -52,23 +52,6 @@ describe('excessReturns', () => {
     }
   });
 
-  it('counts buybacks in the payout, read off the raw cashflow statement', () => {
-    // GL 10/12/2026: dividends 7% of earnings, buybacks 80%; book compounded at 20% a year.
-    const r = raw('RY.TO');
-    const rows = [...r.statements].sort((a, b) => String(b.date).localeCompare(String(a.date))) as any[];
-    const ratios: number[] = [];
-    for (let i = 0; i < rows.length - 1; i++) {
-      const ni = rows[i].netIncomeCommonStockholders;
-      if (!(ni > 0) || !(rows[i + 1].commonStockEquity > 0)) continue;
-      ratios.push(-((rows[i].cashDividendsPaid ?? 0) + (rows[i].repurchaseOfCapitalStock ?? 0)) / ni);
-    }
-    const s = ratios.sort((a, b) => a - b);
-    const m = s.length % 2 ? s[(s.length - 1) / 2] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2;
-    const ry = excessReturns(normalise('RY.TO', r), 0.09, 10, 0.025)!;
-    expect(ry.payout).toBeCloseTo(Math.min(m, 1), 10);
-    expect(normalise('RY.TO', r).years[0].buybacks?.value).toBe(15845000000);
-  });
-
   it('refuses where the model cannot hold: no book, a loss, or growth at the cost of equity', () => {
     expect(excessReturns(f, 0.025, 10, 0.025)).toBeNull();
     const noBook = { ...f, years: f.years.map((y) => ({ ...y, bookEquity: null })) };

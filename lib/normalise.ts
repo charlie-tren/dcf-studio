@@ -305,10 +305,6 @@ function buildYear(
       const paid = firstOf(row, ['cashDividendsPaid', 'commonStockDividendPaid']);
       return paid ? { value: -paid.value, provenance: paid.provenance } : null;
     })(),
-    buybacks: (() => {
-      const bought = firstOf(row, ['repurchaseOfCapitalStock']);
-      return bought ? { value: -bought.value, provenance: bought.provenance } : null;
-    })(),
   };
 }
 
