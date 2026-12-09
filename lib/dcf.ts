@@ -267,7 +267,10 @@ function exitMultipleTerminal(finalYear: ForecastYear, a: Assumptions): Terminal
 
 function bridge(pvExplicit: number, terminal: TerminalValue, inputs: DcfInputs): ValuationByMethod {
   const enterpriseValue = pvExplicit + terminal.presentValue;
-  const equityValue = enterpriseValue - inputs.netDebt;
+  // Minorities at the larger of book and their share of equity value (lib/normalise.ts, 10/12/2026).
+  const m = inputs.minorities;
+  const uplift = m ? Math.max(m.earningsShare * (enterpriseValue - inputs.netDebt + m.book) - m.book, 0) : 0;
+  const equityValue = enterpriseValue - inputs.netDebt - uplift;
   return {
     terminal: {
       ...terminal,

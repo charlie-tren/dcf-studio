@@ -59,3 +59,33 @@ describe('equity bridge', () => {
     expect(after.dcf.gordon.equityValue).toBeCloseTo(base.dcf.gordon.equityValue - 20e9, 0);
   });
 });
+
+describe('minority interests', () => {
+  it('measures the minorities share of earnings over the reported years', () => {
+    // BHP: Escondida and the other partly-owned assets; 7.4bn of 68.1bn over four years.
+    const r: RawTicker = JSON.parse(readFileSync('tests/fixtures/BHP_AX.json', 'utf8'));
+    const rows = r.statements as Record<string, number>[];
+    const minority = rows.reduce((s, x) => s - (x.minorityInterests ?? 0), 0);
+    const parent = rows.reduce((s, x) => s + (x.minorityInterests !== undefined ? x.netIncome : 0), 0);
+    const f = normalise('BHP.AX', r);
+    expect(f.bridge.minorityEarningsShare).toBeCloseTo(minority / (minority + parent), 10);
+    expect(normalise('MSFT', raw()).bridge.minorityEarningsShare).toBe(0);
+  });
+
+  it('claims nothing once the minority has gone from the balance sheet', () => {
+    // SMR.AX: a minority in its oldest year only, bought out since; it read 8% of earnings.
+    const r: RawTicker = JSON.parse(readFileSync('tests/fixtures/BHP_AX.json', 'utf8'));
+    delete (r.statements[0] as Record<string, unknown>).minorityInterest;
+    delete r.quarterBalance;
+    expect(normalise('BHP.AX', r).bridge.minorityEarningsShare).toBe(0);
+  });
+
+  it('values them at that share of equity value when it beats book', async () => {
+    const r: RawTicker = JSON.parse(readFileSync('tests/fixtures/BHP_AX.json', 'utf8'));
+    const v = await buildValuation('BHP.AX', { scenario: 'base', horizonYears: 10 }, deps(r));
+    const b = v.fundamentals.bridge;
+    const beforeMinorities = v.dcf.gordon.enterpriseValue - b.netClaims + b.minorityInterest;
+    expect(b.minorityEarningsShare * beforeMinorities).toBeGreaterThan(b.minorityInterest);
+    expect(v.dcf.gordon.equityValue).toBeCloseTo(beforeMinorities * (1 - b.minorityEarningsShare), 0);
+  });
+});

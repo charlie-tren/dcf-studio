@@ -224,6 +224,8 @@ describe('workbook reconciles to the site', () => {
     const debt = A('B23');
     const baseRevenue = A('B29');
     const netDebt = A('B30');
+    const [minorityBook, minorityShare] = [A('B34'), A('B35')];
+    const claims = (ev: number) => netDebt + Math.max(minorityShare * (ev - netDebt + minorityBook) - minorityBook, 0);
     const shares = A('B31');
     const midYear = A('B32');
 
@@ -310,12 +312,12 @@ describe('workbook reconciles to the site', () => {
         : (capitalised * (1 + terminalGrowth)) / (wacc - terminalGrowth);
     const tvPv = tv / (1 + wacc) ** (n - 0.5 * midYear);
     const ev = pvExplicit + tvPv;
-    const perShare = (ev - netDebt) / shares;
+    const perShare = (ev - claims(ev)) / shares;
 
     // Exit multiple chain.
     const exitTv = (finalEbit + finalDa) * A('B13');
-    const exitPerShare =
-      (pvExplicit + exitTv / (1 + wacc) ** (n - 0.5 * midYear) - netDebt) / shares;
+    const exitEv = pvExplicit + exitTv / (1 + wacc) ** (n - 0.5 * midYear);
+    const exitPerShare = (exitEv - claims(exitEv)) / shares;
 
     return { v, wacc, pvExplicit, perShare, exitPerShare };
   }

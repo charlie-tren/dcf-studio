@@ -409,12 +409,17 @@ export async function buildWorkbook(v: Valuation): Promise<ExcelJS.Buffer> {
   );
 
   sectionHeading(a, 28, 'Base year');
-  const base = { revenue: 29, netDebt: 30, shares: 31, midYear: 32, steadyState: 33 };
+  const base = { revenue: 29, netDebt: 30, shares: 31, midYear: 32, steadyState: 33, minorityBook: 34, minorityShare: 35 };
+  // Net debt plus minorities at the larger of book and their share of equity value, as lib/dcf.ts.
+  const [nd, mb, ms] = [base.netDebt, base.minorityBook, base.minorityShare].map((r) => `Assumptions!B${r}`);
+  const claims = (ev: string) => `-(${nd}+MAX(${ms}*(${ev}-${nd}+${mb})-${mb},0))`;
   label(a, base.revenue, `Revenue, last reported year (${millions(ccy)})`);
   label(a, base.netDebt, `Net debt and minority interests (${millions(ccy)})`);
   label(a, base.shares, 'Diluted shares');
   label(a, base.midYear, 'Mid-year discounting (1 = yes, 0 = no)');
   label(a, base.steadyState, 'Terminal year on a steady-state footing (1 = yes, 0 = no)');
+  label(a, base.minorityBook, `Minority interests at book (${millions(ccy)})`);
+  label(a, base.minorityShare, "Minorities' share of earnings");
   const latest = v.fundamentals.years[0];
   inputCell(a, `B${base.revenue}`, latest.revenue.value, MONEY);
   inputCell(a, `B${base.netDebt}`, v.fundamentals.bridge.netClaims, MONEY);
@@ -426,6 +431,8 @@ export async function buildWorkbook(v: Valuation): Promise<ExcelJS.Buffer> {
   // MSFT at 228.49 while the workbook recalculated to 301.81. Put the flag on
   // the sheet and let the formulas below branch on it, as mid-year already does.
   inputCell(a, `B${base.steadyState}`, v.assumptions.terminalCapexEqualsDA ? 1 : 0, '0');
+  inputCell(a, `B${base.minorityBook}`, v.fundamentals.bridge.minorityInterest, MONEY);
+  inputCell(a, `B${base.minorityShare}`, v.fundamentals.bridge.minorityEarningsShare, RATE);
   note(a.getCell(`C${base.revenue}`), `Fiscal year ended ${latest.periodEnd}`);
 
   // ------------------------------------------------------------------ Forecast
@@ -737,7 +744,7 @@ export async function buildWorkbook(v: Valuation): Promise<ExcelJS.Buffer> {
   formulaCell(
     val,
     `B${t.netDebt}`,
-    `-Assumptions!B${base.netDebt}`,
+    claims(`B${t.ev}`),
     MONEY,
     -(v.dcf.gordon.enterpriseValue - v.dcf.gordon.equityValue)
   );
@@ -789,7 +796,7 @@ export async function buildWorkbook(v: Valuation): Promise<ExcelJS.Buffer> {
   formulaCell(
     val,
     `B${x.netDebt}`,
-    `-Assumptions!B${base.netDebt}`,
+    claims(`B${x.ev}`),
     MONEY,
     -(v.dcf.exitMultiple.enterpriseValue - v.dcf.exitMultiple.equityValue)
   );

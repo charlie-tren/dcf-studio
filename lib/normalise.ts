@@ -447,7 +447,7 @@ export function normalise(ticker: string, raw: RawTicker): Fundamentals {
     marketCap,
     rawBeta: asNumber(nested(raw.quote.defaultKeyStatistics, ['beta'])),
     analystRevenue,
-    bridge: inQuotedUnits(equityBridge(rows[0], raw.quarterBalance, years[0], flags), raw, flags),
+    bridge: inQuotedUnits(equityBridge(rows, raw.quarterBalance, years[0], flags), raw, flags),
     flags,
   };
 }
@@ -478,7 +478,7 @@ function inQuotedUnits(bridge: EquityBridge, raw: RawTicker, flags: DataQualityF
  * change in shares outstanding, so the dilution adjustment carries over.
  */
 function equityBridge(
-  annualRow: RawStatementRow | undefined,
+  rows: RawStatementRow[],
   quarter: RawStatementRow | undefined,
   latest: FiscalYear | undefined,
   flags: DataQualityFlag[]
@@ -491,7 +491,8 @@ function equityBridge(
     minorityInterest: latest?.minorityInterest?.value ?? 0,
     shares: latest?.shares.value ?? 0,
   };
-  let b: Omit<EquityBridge, 'netClaims'> = annual;
+  const annualRow = rows[0];
+  let b: Omit<EquityBridge, 'netClaims' | 'minorityEarningsShare'> = annual;
   const qDate = quarter ? String(quarter.date).slice(0, 10) : '';
   const qCash = quarter ? firstOf(quarter, CASH_CHAIN) : null;
   const qDebt = quarter ? totalDebt(quarter) : null;
@@ -512,5 +513,30 @@ function equityBridge(
       message: `Net debt, minority interests and share count are from the ${qDate} balance sheet, newer than the last annual report.`,
     });
   }
-  return { ...b, netClaims: b.totalDebt - b.cash + b.minorityInterest };
+  return {
+    ...b,
+    netClaims: b.totalDebt - b.cash + b.minorityInterest,
+    // No outside holders on the newest balance sheet, no claim: Stanmore bought its minority out.
+    minorityEarningsShare: b.minorityInterest > 0 ? minorityEarningsShare(rows) : 0,
+  };
+}
+
+/**
+ * Minorities' share of group net income, summed over the reported years so one bad year does not set it. It
+ * prices outside holders at that share of equity value where that beats book (lib/dcf.ts): at book, FCX's
+ * minorities (44% of four years' earnings, 11.9bn) were a fraction of their claim, 1.50x price; at value, 0.94x
+ * (10/12/2026). DVA 1.94 -> 1.52, MPC 1.46 -> 1.27, HCA 1.43 -> 1.25, PRU.AX 3.45 -> 3.09. The latest
+ * year alone would put MPC at 31% (1.20x), off refining earnings at a cyclical low.
+ */
+function minorityEarningsShare(rows: RawStatementRow[]): number {
+  let minority = 0;
+  let group = 0;
+  for (const row of rows) {
+    const toMinorities = num(row, 'minorityInterests');
+    const toParent = num(row, 'netIncome') ?? num(row, 'netIncomeCommonStockholders');
+    if (toMinorities === null || toParent === null) continue;
+    minority -= toMinorities;
+    group += toParent - toMinorities;
+  }
+  return minority > 0 && group > 0 ? Math.min(minority / group, 0.95) : 0;
 }

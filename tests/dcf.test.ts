@@ -506,3 +506,22 @@ describe('the acquired intangible leaves both sides of the terminal', () => {
     expect(ss.maintenanceFcff).toBeCloseTo(final.nopat, 8);
   });
 });
+
+describe('runDcf - minority interests at value, not book', () => {
+  // FCX 10/12/2026: minorities take 47% of earnings and sat in the bridge at book, 11.9bn.
+  const book = 50;
+  it('deducts the minorities share of equity value where that exceeds book', () => {
+    const plain = runDcf(REF_INPUTS, REF_ASSUMPTIONS);
+    const r = runDcf({ ...REF_INPUTS, minorities: { book, earningsShare: 0.4 } }, REF_ASSUMPTIONS);
+    for (const m of ['gordon', 'exitMultiple'] as const) {
+      const beforeMinorities = plain[m].enterpriseValue - REF_INPUTS.netDebt + book;
+      expect(r[m].equityValue).toBeCloseTo(beforeMinorities * 0.6, 8);
+    }
+  });
+
+  it('keeps book where the earnings share is worth less', () => {
+    const plain = runDcf(REF_INPUTS, REF_ASSUMPTIONS);
+    const r = runDcf({ ...REF_INPUTS, minorities: { book, earningsShare: 0.001 } }, REF_ASSUMPTIONS);
+    expect(r.gordon.equityValue).toBeCloseTo(plain.gordon.equityValue, 8);
+  });
+});

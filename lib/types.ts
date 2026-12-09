@@ -117,6 +117,8 @@ export type EquityBridge = {
   minorityInterest: number;
   /** Debt - cash + minority interests. */
   netClaims: number;
+  /** Minorities' share of group net income over the reported years; 0 where none is reported. */
+  minorityEarningsShare: number;
   shares: number;
 };
 
@@ -160,6 +162,8 @@ export type DcfInputs = {
   baseRevenue: number;
   netDebt: number;
   dilutedShares: number;
+  /** Book value (inside netDebt) and share of earnings of outside holders in subsidiaries. */
+  minorities?: { book: number; earningsShare: number };
 };
 
 export type ForecastYear = {

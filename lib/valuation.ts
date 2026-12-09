@@ -229,6 +229,10 @@ export function valueFundamentals(
     baseRevenue: latest.revenue.value,
     netDebt: fundamentals.bridge.netClaims + (request.claimsAfterBalance ?? 0),
     dilutedShares: fundamentals.bridge.shares,
+    minorities: {
+      book: fundamentals.bridge.minorityInterest,
+      earningsShare: fundamentals.bridge.minorityEarningsShare,
+    },
   };
 
   const dcf = runDcf(inputs, assumptions);
