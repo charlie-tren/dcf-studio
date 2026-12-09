@@ -49,7 +49,14 @@ const UNIVERSE = 'https://charlietrenorden.com/crosscheck/tickers.json';
 const CONCURRENCY = 4;
 const RETRY_PAUSE_MS = 60_000;
 
-type Row = { ticker: string; name: string; ratio: number; price: number; currency: string };
+type Row = { ticker: string; name: string; ratio: number; price: number; currency: string; debtWeight: number };
+
+/**
+ * Above this share of capital in debt the Top 50 leaves a company out: the shares are a thin
+ * slice of enterprise value, so a 10% error in that value is a 50% error in them. Charter, 83%
+ * debt, ranked first at 9.2x on 09/12/2026; nothing else in the top 70 was above 56%.
+ */
+const TOP_MAX_DEBT_WEIGHT = 0.6;
 
 async function pool<T, R>(items: T[], n: number, fn: (item: T) => Promise<R>): Promise<R[]> {
   const out: R[] = new Array(items.length);
@@ -113,6 +120,7 @@ async function main() {
         // one that needs a history nobody had started keeping.
         price: Number(v.fundamentals.price.toFixed(4)),
         currency: v.fundamentals.quoteCurrency,
+        debtWeight: v.wacc.debtWeight,
       };
     } catch {
       // A company the model cannot value is an ordinary outcome here, not an error:
@@ -173,6 +181,7 @@ async function main() {
         ratios: Object.fromEntries(rows.map((r) => [r.ticker, r.ratio])),
         prices: Object.fromEntries(rows.map((r) => [r.ticker, [r.price, r.currency]])),
         names: Object.fromEntries(rows.map((r) => [r.ticker, r.name])),
+        debt_heavy: rows.filter((r) => r.debtWeight > TOP_MAX_DEBT_WEIGHT).map((r) => r.ticker),
       },
       null,
       1

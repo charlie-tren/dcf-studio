@@ -12,13 +12,16 @@ type Published = {
   published: number;
   ratios: Record<string, number>;
   names?: Record<string, string>;
+  debt_heavy?: string[];
 };
 
 const N = 50;
 
 export default function Top() {
   const data: Published = JSON.parse(readFileSync(join(process.cwd(), 'public', 'valuations.json'), 'utf8'));
+  const heavy = new Set(data.debt_heavy);
   const rows = Object.entries(data.ratios)
+    .filter(([t]) => !heavy.has(t))
     .sort((a, b) => b[1] - a[1])
     .slice(0, N);
   const asOf = data.as_of.split('-').reverse().join('/');
