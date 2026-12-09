@@ -81,6 +81,8 @@ describe('resolveRiskFree', () => {
     const r = await resolveRiskFree('BHP.AX', deps(null, null));
     expect(r.assumed).toBe(true);
     expect(r.rate).toBeCloseTo(0.042, 10);
+    // It read "no free live source available for this market" for the US and Australia (10/12/2026).
+    expect(r.source).toMatch(/could not be fetched/);
   });
 
   it('rejects an implausible live rate rather than trusting it', async () => {

@@ -1,3 +1,5 @@
+import { marketFor } from './markets';
+import type { RiskFree } from './riskfree';
 import { implausibleResult } from './valuation';
 
 /**
@@ -66,4 +68,35 @@ export function guardCoverage(published: number, previous: number | null): strin
     `${(MIN_COVERAGE_SHARE * 100).toFixed(0)}%. That is a failed run rather than a ` +
     `smaller universe, so nothing was written.`
   );
+}
+
+/**
+ * One risk-free rate per market for the whole run, resolved before any company is valued. Where the
+ * market has a live source, an assumed rate means the fetch failed: retry, then refuse the run.
+ * 10/12/2026: a failed ^TNX fetch dropped silently to 4.2% against a live 4.97%, and every US name
+ * published on it would have read high. The interactive page keeps the fallback, labelled.
+ */
+export async function riskFreeForRun(
+  tickers: string[],
+  resolve: (ticker: string) => Promise<RiskFree>,
+  attempts = 4,
+  pause: () => Promise<void> = () => new Promise((r) => setTimeout(r, 60_000))
+): Promise<(ticker: string) => RiskFree> {
+  const byMarket = new Map<string, RiskFree>();
+  for (const ticker of tickers) {
+    const market = marketFor(ticker);
+    if (byMarket.has(market.suffix)) continue;
+    for (let attempt = 1; ; attempt++) {
+      const rf = await resolve(ticker);
+      if (!rf.assumed || market.riskFreeSource === 'default') {
+        byMarket.set(market.suffix, rf);
+        break;
+      }
+      if (attempt >= attempts) {
+        throw new Error(`No live risk-free rate for ${market.name} after ${attempts} tries; not publishing on the ${(rf.rate * 100).toFixed(1)}% assumption.`);
+      }
+      await pause();
+    }
+  }
+  return (ticker) => byMarket.get(marketFor(ticker).suffix) as RiskFree;
 }

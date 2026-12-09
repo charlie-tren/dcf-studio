@@ -27,7 +27,9 @@ import { writeFile, readFile } from 'node:fs/promises';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildValuation } from '../lib/valuation';
-import { declinedByModel, publishableRatio, guardCoverage } from '../lib/batch';
+import { declinedByModel, publishableRatio, guardCoverage, riskFreeForRun } from '../lib/batch';
+import { resolveRiskFree } from '../lib/riskfree';
+import { fetchFxRate, fetchTicker } from '../lib/yahoo';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const OUT = join(HERE, '..', 'public', 'valuations.json');
@@ -91,6 +93,10 @@ async function main() {
   if (tickers.length === 0) throw new Error(`${UNIVERSE} carried no tickers`);
   console.log(`universe: ${tickers.length} companies from ${manifest.site}`);
 
+  // Throws, and so exits 1 before anything is written, if a live market's rate cannot be fetched.
+  const rateFor = await riskFreeForRun(tickers, resolveRiskFree);
+  const deps = { fetchTicker, fetchFxRate, resolveRiskFree: async (t: string) => rateFor(t) };
+
   const started = Date.now();
   let failed = 0;
   let dropped = 0;
@@ -99,7 +105,7 @@ async function main() {
   const retry: string[] = [];
   const value = (lastTry: boolean) => async (ticker: string): Promise<Row | null> => {
     try {
-      const v = await buildValuation(ticker, { scenario: 'base', horizonYears: 10 });
+      const v = await buildValuation(ticker, { scenario: 'base', horizonYears: 10 }, deps);
       // Before the ratio: a result the page calls the wrong tool is not a valuation
       // whatever its number looks like, and a bank's usually looks generous.
       if (declinedByModel(v.flags)) {

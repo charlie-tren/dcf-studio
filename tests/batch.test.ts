@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { declinedByModel, publishableRatio, guardCoverage } from '@/lib/batch';
+import { declinedByModel, publishableRatio, guardCoverage, riskFreeForRun } from '@/lib/batch';
 import { buildValuation } from '@/lib/valuation';
 import type { RawTicker } from '@/lib/yahoo';
 
@@ -110,5 +110,31 @@ describe('guardCoverage', () => {
   it('draws the line at half, the same place every other guard on the estate does', () => {
     expect(guardCoverage(300, 600)).toBeNull();
     expect(guardCoverage(299, 600)).not.toBeNull();
+  });
+});
+
+describe('riskFreeForRun', () => {
+  // 10/12/2026: a failed ^TNX fetch fell back to 4.2% against a live 4.97%, silently, in a published run.
+  const live = { rate: 0.0497, source: 'US 10-year Treasury (^TNX)', assumed: false };
+  const fallback = { rate: 0.042, source: 'USD assumption', assumed: true };
+  const noPause = async () => {};
+
+  it('retries a market whose live rate fell back, and asks once per market', async () => {
+    const answers = [fallback, fallback, live];
+    let calls = 0;
+    const rateFor = await riskFreeForRun(['AAPL', 'MSFT'], async () => answers[calls++], 4, noPause);
+    expect(rateFor('MSFT')).toEqual(live);
+    expect(calls).toBe(3);
+  });
+
+  it('refuses the run when the live rate never arrives', async () => {
+    await expect(riskFreeForRun(['AAPL'], async () => fallback, 3, noPause)).rejects.toThrow(/United States/);
+  });
+
+  it('accepts an assumption where the market has no live source', async () => {
+    let calls = 0;
+    const rateFor = await riskFreeForRun(['SHEL.L'], async () => (calls++, fallback), 3, noPause);
+    expect(rateFor('SHEL.L')).toEqual(fallback);
+    expect(calls).toBe(1);
   });
 });

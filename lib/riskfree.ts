@@ -175,7 +175,10 @@ export async function resolveRiskFree(ticker: string, deps: RiskFreeDeps = LIVE_
 
   return {
     rate: market.defaultRiskFreeRate,
-    source: `${market.currency} assumption - no free live source available for this market`,
+    source:
+      market.riskFreeSource === 'default'
+        ? `${market.currency} assumption - no free live source available for this market`
+        : `${market.currency} assumption - the live rate could not be fetched`,
     assumed: true,
   };
 }
