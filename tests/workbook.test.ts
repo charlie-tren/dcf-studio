@@ -525,7 +525,8 @@ describe('the bank workbook', () => {
       if (ni === null || open === null || open <= 0) continue;
       roes.push(ni / open);
       const div = num(`${colOf(i)}7`);
-      if (ni > 0 && div !== null) payouts.push(div / ni);
+      const bought = num(`${colOf(i)}9`);
+      if (ni > 0 && (div !== null || bought !== null)) payouts.push(((div ?? 0) + (bought ?? 0)) / ni);
     }
     const median = (a: number[]) => { const s = [...a].sort((p, q) => p - q); const m = Math.floor(s.length / 2); return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
     const ke = X('B6') + X('B8') * X('B7');

@@ -79,6 +79,8 @@ export type FiscalYear = {
   bookEquity: Sourced<number> | null;
   /** Positive: cash paid out. */
   dividendsPaid: Sourced<number> | null;
+  /** Positive: cash spent repurchasing shares. */
+  buybacks: Sourced<number> | null;
   /** Receivables + inventory - payables, a balance-sheet LEVEL. Null where any is missing. */
   tradeWorkingCapital: Sourced<number> | null;
   investedCapital: Sourced<number> | null;
