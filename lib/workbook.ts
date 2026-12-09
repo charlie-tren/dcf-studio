@@ -2,7 +2,7 @@ import JSZip from 'jszip';
 import ExcelJS from 'exceljs';
 import { capexPctForYear, steadyStateCapexPct } from './dcf';
 import { majorCurrency, quoteConversionFactor } from './fx';
-import { ROE_CEILING } from './excessReturns';
+import { ROE_SPREAD_CEILING } from './excessReturns';
 import { FLAG_LABEL, FLAG_ORDER } from './types';
 import type { Valuation } from './valuation';
 
@@ -1000,7 +1000,7 @@ export async function buildBankWorkbook(v: Valuation): Promise<ExcelJS.Buffer> {
   label(x, inp.ke, 'Cost of equity');
   label(x, inp.roe, 'Return on equity, median');
   label(x, inp.payout, 'Payout, median');
-  label(x, inp.ceiling, 'Return on equity ceiling');
+  label(x, inp.ceiling, 'Return on equity ceiling over cost of equity');
   label(x, inp.g, 'Terminal growth');
   label(x, inp.book, `Book equity (${millions(ccy)})`);
   label(x, inp.shares, 'Diluted shares');
@@ -1023,13 +1023,13 @@ export async function buildBankWorkbook(v: Valuation): Promise<ExcelJS.Buffer> {
     RATE,
     er.payout
   );
-  inputCell(x, `B${inp.ceiling}`, ROE_CEILING, RATE);
+  inputCell(x, `B${inp.ceiling}`, ROE_SPREAD_CEILING, RATE);
   inputCell(x, `B${inp.g}`, er.terminalGrowth, RATE);
   formulaCell(x, `B${inp.book}`, `${SRC}!B${srow.book}`, MONEY, er.bookValue);
   formulaCell(x, `B${inp.shares}`, `${SRC}!B${srow.shares}`, '#,##0', hist[0].shares.value);
   formulaCell(x, `B${inp.horizon}`, `COUNT(B21:${last}21)`, '0', n);
   formulaCell(x, `B${inp.startGrowth}`, `MIN(MAX(B${inp.roe}*(1-B${inp.payout}),0),0.2)`, RATE, startGrowth);
-  formulaCell(x, `B${inp.longRunRoe}`, `MIN(B${inp.roe},B${inp.ceiling})`, RATE, er.years[n - 1].roe);
+  formulaCell(x, `B${inp.longRunRoe}`, `MIN(B${inp.roe},B${inp.ke}+B${inp.ceiling})`, RATE, er.years[n - 1].roe);
 
   // ------------------------------------------------------------------ Forecast
   const r = { head: 20, t: 21, roe: 22, growth: 23, book: 24, excess: 25, df: 26, pv: 27 };

@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { normalise } from '@/lib/normalise';
-import { excessReturns, ROE_CEILING } from '@/lib/excessReturns';
+import { excessReturns, ROE_SPREAD_CEILING } from '@/lib/excessReturns';
 import { buildValuation } from '@/lib/valuation';
 import { declinedByModel } from '@/lib/batch';
 import type { RawTicker } from '@/lib/yahoo';
@@ -39,13 +39,17 @@ describe('excessReturns', () => {
     expect(Math.abs(er.roe - first)).toBeLessThan(0.05);
   });
 
-  it('fades ROE to the ceiling, never past its own starting level', () => {
+  it('fades ROE to the cost of equity plus the spread ceiling, never past its own starting level', () => {
+    // ALL 09/12/2026: a 20% ROE ceiling against a 7.1% cost of equity held a 13pp spread
+    // forever, 6.9x book and 2.8x price.
     const last = er.years[er.years.length - 1].roe;
-    expect(last).toBeCloseTo(Math.min(er.roe, ROE_CEILING), 10);
+    expect(last).toBeCloseTo(Math.min(er.roe, 0.09 + ROE_SPREAD_CEILING), 10);
     const hot = { ...f, years: f.years.map((y) => ({ ...y, netIncomeCommon: y.netIncomeCommon && { ...y.netIncomeCommon, value: y.netIncomeCommon.value * 3 } })) };
-    const h = excessReturns(hot, 0.09, 10, 0.025)!;
-    expect(h.roe).toBeGreaterThan(ROE_CEILING);
-    expect(h.years[9].roe).toBeCloseTo(ROE_CEILING, 10);
+    for (const ke of [0.07, 0.09]) {
+      const h = excessReturns(hot, ke, 10, 0.025)!;
+      expect(h.roe).toBeGreaterThan(ke + ROE_SPREAD_CEILING);
+      expect(h.years[9].roe).toBeCloseTo(ke + ROE_SPREAD_CEILING, 10);
+    }
   });
 
   it('refuses where the model cannot hold: no book, a loss, or growth at the cost of equity', () => {

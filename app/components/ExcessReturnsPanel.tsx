@@ -1,5 +1,5 @@
 import { money, pct, perShare } from '@/lib/format';
-import { ROE_CEILING, type ExcessReturns } from '@/lib/excessReturns';
+import { ROE_SPREAD_CEILING, type ExcessReturns } from '@/lib/excessReturns';
 
 const TH =
   'px-3 py-2.5 text-right text-xs font-medium tracking-wide text-[var(--text-faint)] uppercase';
@@ -37,7 +37,9 @@ export function ExcessReturnsPanel({
           ['Payout', pct(er.payout, 0)],
           ['Cost of equity', pct(er.costOfEquity, 2)],
           // Only where the ceiling binds; otherwise it repeats the first figure.
-          ...(er.roe > ROE_CEILING ? [['Return on equity by the final year', pct(ROE_CEILING, 1)]] : []),
+          ...(er.roe > er.costOfEquity + ROE_SPREAD_CEILING
+            ? [['Return on equity by the final year', pct(er.costOfEquity + ROE_SPREAD_CEILING, 1)]]
+            : []),
         ].map(([k, v]) => (
           <div key={k}>
             <dt className="text-xs tracking-wide text-[var(--text-faint)] uppercase">{k}</dt>

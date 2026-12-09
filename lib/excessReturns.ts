@@ -15,13 +15,16 @@ import type { Fundamentals } from './types';
  * The drivers, all from the company's own history:
  * - ROE is net income to common over OPENING book equity, median across years.
  * - Book grows at ROE x retention, fading to terminal growth by the final year.
- * - ROE fades towards min(ROE, 20%). Holding it flat put two insurers at peak-cycle
- *   returns (Allstate 29%, Progressive 43%) in perpetuity, at 4.7x and 3.5x price;
- *   fading all the way to the cost of equity assumed no bank keeps any franchise
- *   and put the median at 0.57x. The cap tested best of the three.
+ * - ROE fades towards min(ROE, cost of equity + 5pp). Holding it flat put two insurers
+ *   at peak-cycle returns (Allstate 29%, Progressive 43%) in perpetuity, at 4.7x and 3.5x
+ *   price; fading all the way to the cost of equity assumed no bank keeps any franchise
+ *   and put the median at 0.57x. A flat 20% ceiling held until regional industry betas
+ *   cut insurers' cost of equity to ~7% (09/12/2026), when it became a 13pp spread
+ *   forever and 12 of 79 names priced above 2x. Capping the spread at 4-6pp took that
+ *   to 2-6 and put 56 of 79 inside 0.5-2x; 5pp is the middle.
  * - Terminal: the final year's excess return as a growing perpetuity.
  */
-export const ROE_CEILING = 0.2;
+export const ROE_SPREAD_CEILING = 0.05;
 
 export type ExcessReturnsYear = {
   year: number;
@@ -81,7 +84,7 @@ export function excessReturns(
   const payout = payouts.length > 0 ? Math.min(Math.max(median(payouts), 0), 1) : 0;
 
   const startGrowth = Math.min(Math.max(roe * (1 - payout), 0), 0.2);
-  const longRunRoe = Math.min(roe, ROE_CEILING);
+  const longRunRoe = Math.min(roe, costOfEquity + ROE_SPREAD_CEILING);
   let opening = book;
   let pvExcess = 0;
   const rows: ExcessReturnsYear[] = [];

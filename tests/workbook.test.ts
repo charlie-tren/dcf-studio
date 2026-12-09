@@ -535,7 +535,7 @@ describe('the bank workbook', () => {
     const shares = num('B8')!;
     const H = 10;
     const start = Math.min(Math.max(roe * (1 - payout), 0), 0.2);
-    const longRun = Math.min(roe, ceiling);
+    const longRun = Math.min(roe, ke + ceiling);
     let opening = book;
     let pv = 0;
     for (let k = 1; k <= H; k++) {
