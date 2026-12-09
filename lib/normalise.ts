@@ -413,9 +413,18 @@ export function normalise(ticker: string, raw: RawTicker): Fundamentals {
   const yearOne = trend.find((t) => t.period === '0y');
   const estimateCurrency = nested(yearOne, ['revenueEstimate', 'revenueCurrency']);
   const yearAgo = asNumber(nested(yearOne, ['revenueEstimate', 'yearAgoRevenue']));
+  // The same rescale where the year-ago figure is on another basis from the accounts, when that year
+  // IS the latest reported one (a year's gap is growth, not basis: ADI's FY27 estimates against FY25
+  // accounts). CNC's consensus counted 12% more revenue than its accounts for the same year, so year
+  // one read +15% where analysts expect +3%. Cached Top 50, 10/12/2026: CNC 0.67 -> 0.56, CI 2.09 ->
+  // 1.92, DVA 1.52 -> 1.41, HCA 1.25 -> 1.20, COP 1.48 -> 1.41, FISV 1.72 -> 1.90. Universe: MAR
+  // 0.66 -> 0.43 (consensus 3.7x its accounts, year one at the growth cap), PM 0.23 -> 0.64 (net of excise).
+  const reported = years[0]?.revenue.value ?? 0;
+  const daysAhead = (Date.parse(String(nested(yearOne, ['endDate']))) - Date.parse(years[0]?.periodEnd ?? '')) / 864e5;
+  const otherBasis = yearAgo !== null && reported > 0 && Math.abs(yearAgo / reported - 1) > 0.02 && daysAhead > 300 && daysAhead < 430;
   const toReporting =
-    estimateCurrency && estimateCurrency !== reportingCurrency && yearAgo && years[0]?.revenue.value > 0
-      ? years[0].revenue.value / yearAgo
+    yearAgo && reported > 0 && ((estimateCurrency && estimateCurrency !== reportingCurrency) || otherBasis)
+      ? reported / yearAgo
       : 1;
   const analystRevenue = trend
     .map((t) => ({
