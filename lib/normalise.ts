@@ -210,6 +210,15 @@ function depreciationOnly(
   row: RawStatementRow,
   dAndA: Sourced<number>
 ): Sourced<number> | null {
+  // Amortisation over a quarter of the intangibles a year, with no goodwill, is a short-lived asset
+  // bought in the ordinary course and replaced, not an acquisition running off: Netflix's content,
+  // 16.4bn a year on 32.8bn. Split out, the terminal added it back as free cash, 2.65x price; with
+  // it, 0.92x (10/12/2026). Acquirers carry goodwill (AVGO, MRVL and ABT all amortise over 25%).
+  const amortised = firstOf(row, INTANGIBLE_AMORTISATION_CHAIN)?.value ?? 0;
+  const intangibles = num(row, 'otherIntangibleAssets') ?? 0;
+  if (!num(row, 'goodwill') && intangibles > 0 && amortised > 0.25 * intangibles) {
+    return derivedValue(dAndA.value, 'D&A in full: amortisation of short-lived operating assets');
+  }
   const reported = firstOf(row, DEPRECIATION_CHAIN);
   if (reported) return reported;
   const amortisation = firstOf(row, INTANGIBLE_AMORTISATION_CHAIN);

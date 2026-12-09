@@ -356,6 +356,24 @@ describe('normalise - depreciation of productive assets, split out from D&A', ()
     for (const y of withValue) expect(y.depreciation!.value).toBeLessThanOrEqual(y.dAndA.value);
   });
 
+  it('treats fast amortisation with no goodwill as operating, like depreciation', () => {
+    // NFLX 10/12/2026: 16.4bn of content amortisation a year on 32.8bn of intangibles, no goodwill.
+    const raw = fixture('AMD');
+    const s = raw.statements[0] as Record<string, unknown>;
+    delete s.goodwill;
+    s.otherIntangibleAssets = (s.amortizationOfIntangibles as number) * 2;
+    const y = normalise('AMD', raw).years[0];
+    expect(y.depreciation?.value).toBe(y.dAndA.value);
+  });
+
+  it('keeps the split for an acquirer, whatever the amortisation rate', () => {
+    const raw = fixture('AMD');
+    const s = raw.statements[0] as Record<string, unknown>;
+    s.otherIntangibleAssets = (s.amortizationOfIntangibles as number) * 2;
+    const y = normalise('AMD', raw).years[0];
+    expect(y.depreciation!.value).toBeLessThan(y.dAndA.value / 3);
+  });
+
   it('reports null rather than guessing when neither the line nor the split exists', () => {
     // Mesoblast reports depreciationAndAmortization and nothing else. Inventing
     // a depreciation figure here would put a number the accounts do not contain
