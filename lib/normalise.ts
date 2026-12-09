@@ -48,6 +48,15 @@ const CASH_CHAIN = [
   'cashCashEquivalentsAndShortTermInvestments',
   'cashAndCashEquivalents',
 ];
+/**
+ * A health insurer's cash and securities are float, held in regulated subsidiaries against claims, so
+ * none of it is surplus to net against debt. Yahoo's payables alone are 71-91% of it at HUM (22.8bn
+ * of 25.1bn), ELV and CNC, and several times it at CI and CVS.
+ * 10/12/2026, cached data: HUM 1.76 -> 1.26x, ELV 1.56 -> 1.13, CNC 1.45 -> 0.67, CI 2.19 -> 2.09, CVS 1.05 -> 0.91.
+ * Netting plain cash only (excluding securities) left HUM 1.41, ELV 1.26, CNC 1.35: CNC holds 20.7bn
+ * of its 23.6bn as cash, against claims of the same order.
+ */
+const FLOAT_INDUSTRIES = ['Healthcare Plans'];
 const SHARES_CHAIN = ['dilutedAverageShares', 'ordinarySharesNumber', 'shareIssued'];
 
 const FINANCIAL_SECTORS = ['Financial Services', 'Financial'];
@@ -219,7 +228,8 @@ function depreciationOnly(
 function buildYear(
   row: RawStatementRow,
   previous: RawStatementRow | undefined,
-  isFinancial: boolean
+  isFinancial: boolean,
+  float: boolean
 ): FiscalYear | null {
   const revenue = firstOf(row, ['totalRevenue', 'operatingRevenue']);
   if (!revenue || revenue.value <= 0) return null;
@@ -274,7 +284,7 @@ function buildYear(
     capex,
     changeInNwc: nwc,
     totalDebt: totalDebt(row) ?? derivedValue(0, 'No total debt reported'),
-    cash: firstOf(row, CASH_CHAIN) ?? derivedValue(0, 'No cash balance reported'),
+    cash: float ? derivedValue(0, 'Health insurer: cash and securities back claims') : firstOf(row, CASH_CHAIN) ?? derivedValue(0, 'No cash balance reported'),
     shares: firstOf(row, SHARES_CHAIN) ?? derivedValue(0, 'No share count reported'),
     minorityInterest: firstOf(row, ['minorityInterest']),
     interestExpense,
@@ -303,6 +313,8 @@ export function normalise(ticker: string, raw: RawTicker): Fundamentals {
 
   const sector = (nested(raw.quote.summaryProfile, ['sector']) as string) ?? null;
   const isFinancial = sector !== null && FINANCIAL_SECTORS.includes(sector);
+  const industry = (nested(raw.quote.summaryProfile, ['industry']) as string) ?? null;
+  const float = industry !== null && FLOAT_INDUSTRIES.includes(industry);
 
   // lib/yahoo.ts already normalises period ends to ISO and sorts newest first,
   // but sort again so a hand-built or re-ordered fixture cannot mislead us.
@@ -311,7 +323,7 @@ export function normalise(ticker: string, raw: RawTicker): Fundamentals {
   );
   const years: FiscalYear[] = [];
   for (let i = 0; i < rows.length; i++) {
-    const year = buildYear(rows[i], rows[i + 1], isFinancial);
+    const year = buildYear(rows[i], rows[i + 1], isFinancial, float);
     if (year) years.push(year);
   }
 
@@ -438,7 +450,7 @@ export function normalise(ticker: string, raw: RawTicker): Fundamentals {
       ticker,
     exchange: (nested(raw.quote.price, ['exchange']) as string) ?? '',
     sector,
-    industry: (nested(raw.quote.summaryProfile, ['industry']) as string) ?? null,
+    industry,
     reportingCurrency,
     quoteCurrency,
     years,
@@ -447,7 +459,7 @@ export function normalise(ticker: string, raw: RawTicker): Fundamentals {
     marketCap,
     rawBeta: asNumber(nested(raw.quote.defaultKeyStatistics, ['beta'])),
     analystRevenue,
-    bridge: inQuotedUnits(equityBridge(rows, raw.quarterBalance, years[0], flags), raw, flags),
+    bridge: inQuotedUnits(equityBridge(rows, raw.quarterBalance, years[0], flags, float), raw, flags),
     flags,
   };
 }
@@ -481,7 +493,8 @@ function equityBridge(
   rows: RawStatementRow[],
   quarter: RawStatementRow | undefined,
   latest: FiscalYear | undefined,
-  flags: DataQualityFlag[]
+  flags: DataQualityFlag[],
+  float: boolean
 ): EquityBridge {
   const annual = {
     asOf: latest?.periodEnd ?? '',
@@ -503,7 +516,7 @@ function equityBridge(
       asOf: qDate,
       source: 'quarter',
       totalDebt: qDebt.value,
-      cash: qCash.value,
+      cash: float ? 0 : qCash.value,
       minorityInterest: num(quarter, 'minorityInterest') ?? annual.minorityInterest,
       shares: qShares && aShares ? annual.shares * (qShares / aShares) : annual.shares,
     };

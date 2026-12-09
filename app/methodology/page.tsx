@@ -158,6 +158,10 @@ WACC           = E/V x Re + D/V x Rd x (1 - tax rate)`}</pre>
             Four years of history is a short read of an insurer&apos;s underwriting cycle.
           </li>
           <li>
+            <strong>Health insurers.</strong> Their cash and securities are held against claims, so
+            none of it is netted against debt.
+          </li>
+          <li>
             <strong>Property trusts.</strong> Reported capex can be a fraction of real investment -
             one large REIT reports capital expenditure of 0.1% of revenue because it invests through
             investment properties rather than plant and equipment. Where capex is negligible or falls

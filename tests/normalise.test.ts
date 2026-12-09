@@ -140,6 +140,23 @@ describe('normalise - fallback chains', () => {
     );
   });
 
+  it('nets off no cash for a health insurer, whose cash and securities back claims', () => {
+    // HUM 10/12/2026: 25.1bn of float counted as surplus cash, 1.77x price.
+    const raw = fixture('MSFT');
+    (raw.quote.summaryProfile as Record<string, unknown>).industry = 'Healthcare Plans';
+    const s = raw.statements[0] as Record<string, number>;
+    raw.quarterBalance = {
+      date: '2099-01-01',
+      totalDebt: s.totalDebt,
+      cashCashEquivalentsAndShortTermInvestments: 9e10,
+      cashAndCashEquivalents: 1e10,
+    };
+    const f = normalise('MSFT', raw);
+    expect(f.years[0].cash.value).toBe(0);
+    expect(f.bridge.source).toBe('quarter');
+    expect(f.bridge.cash).toBe(0);
+  });
+
   it('falls back to plain cash where no securities balance is reported', () => {
     // CBA reports no combined line, so the narrow field is correct there.
     const f = normalise('CBA.AX', fixture('CBA.AX'));
