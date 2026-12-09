@@ -302,7 +302,8 @@ export function runDcf(inputs: DcfInputs, a: Assumptions): DcfResult {
     );
   }
   if (forecast.some((y) => y.fcff < 0)) {
-    warnings.push('Free cashflow to firm is negative in at least one forecast year, so terminal value carries most of the valuation.');
+    const years = forecast.flatMap((y, i) => (y.fcff < 0 ? [i + 1] : []));
+    warnings.push(`Free cashflow to firm is negative in year ${years.join(', ')}.`);
   }
 
   return {

@@ -288,8 +288,7 @@ export function valueFundamentals(
     flags.push({
       code: 'NEGATIVE_FCFF',
       severity: 'warn',
-      message:
-        'Free cashflow is negative in at least one forecast year, so terminal value carries most of the valuation.',
+      message: `Free cashflow is negative in year ${dcf.forecast.flatMap((y, i) => (y.fcff < 0 ? [i + 1] : [])).join(', ')}. Terminal value is ${Math.round((100 * dcf.gordon.terminal.presentValue) / dcf.gordon.enterpriseValue)}% of enterprise value.`,
     });
   }
   // The engine raises its own warnings (terminal capex normalisation, negative
