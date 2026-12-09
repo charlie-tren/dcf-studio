@@ -20,6 +20,23 @@ describe('bottomUpBeta', () => {
     expect(bottomUpBeta('Japan', 'Banks - Regional', 9, 0.305).beta).toBeCloseTo(JP['Banks (Regional)'].levered, 9);
   });
 
+  it("floors a financial's beta at its own regression beta", () => {
+    // Huntington, 09/12/2026: US regional banks at 0.40 gave a 6.7% cost of equity; its own beta is 0.99.
+    const US = INDUSTRY_BETAS.US;
+    const hban = bottomUpBeta('US', 'Banks - Regional', 1, 0.21, 0.986);
+    expect(hban.beta).toBeCloseTo(0.986, 9);
+    expect(hban.source).toMatch(/^Own regression beta/);
+    expect(bottomUpBeta('US', 'Insurance - Property & Casualty', 0.1, 0.21, 0.113).beta).toBeCloseTo(
+      US['Insurance (Prop/Cas.)'].levered,
+      9
+    );
+    expect(bottomUpBeta('US', 'Banks - Regional', 1, 0.21, 7).beta).toBe(3);
+    expect(bottomUpBeta('US', 'Software - Application', 0, 0.21, 2.5).beta).toBeCloseTo(
+      bottomUpBeta('US', 'Software - Application', 0, 0.21).beta,
+      9
+    );
+  });
+
   it('takes the global row when the regional one is thin or out of range', () => {
     const aero = bottomUpBeta('Japan', 'Aerospace & Defense', 0, 0.305);
     expect(aero.beta).toBeCloseTo(INDUSTRY_BETAS.Global['Aerospace/Defense'].unleveredCash, 9);

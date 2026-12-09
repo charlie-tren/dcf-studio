@@ -205,7 +205,8 @@ export function valueFundamentals(
     betaRegion(market.suffix),
     fundamentals.industry,
     marketCap > 0 ? latest.totalDebt.value / marketCap : 0,
-    provisional.assumptions.taxRate
+    provisional.assumptions.taxRate,
+    fundamentals.rawBeta
   );
   const wacc = buildWacc({
     riskFree,

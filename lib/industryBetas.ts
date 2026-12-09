@@ -31,7 +31,9 @@ const REGION_LABEL: Record<BetaRegion, string> = {
 
 const MARKET = 'Total Market (without financials)';
 // Banks' and insurers' cash-corrected unlevered betas are meaningless (deposits are
-// not debt), so financials take the industry's levered beta as published.
+// not debt), so financials take the industry's levered beta as published, floored at
+// the company's own regression beta. Damodaran's 0.40 for US regional banks gave a
+// 6.7% cost of equity against own betas near 1.0 (09/12/2026).
 const FINANCIALS = new Set([
   'Bank (Money Center)', 'Banks (Regional)', 'Brokerage & Investment Banking',
   'Financial Svcs. (Non-bank & Insurance)', 'Insurance (General)', 'Insurance (Life)',
@@ -56,7 +58,8 @@ export function bottomUpBeta(
   region: BetaRegion,
   yahooIndustry: string | null,
   debtToEquity: number,
-  taxRate: number
+  taxRate: number,
+  rawBeta: number | null = null
 ): BottomUpBeta {
   const name = yahooIndustry ? YAHOO_TO_DAMODARAN[yahooIndustry] : undefined;
   const financial = !!name && FINANCIALS.has(name);
@@ -67,8 +70,17 @@ export function bottomUpBeta(
   for (const r of [region, 'Global'] as const) {
     const row = name ? INDUSTRY_BETAS[r][name] : undefined;
     if (name && usable(row, financial)) {
-      return { beta: financial ? row.levered : relever(row.unleveredCash), industry: name, source: from(r) };
+      if (financial && rawBeta !== null && rawBeta > row.levered) {
+        return { beta: Math.min(rawBeta, MAX_BETA), industry: name, source: `Own regression beta, above ${name} at ${row.levered.toFixed(2)} (${from(r)})` };
+      }
+      return financial
+        ? { beta: row.levered, industry: name, source: `${name} (${from(r)})` }
+        : { beta: relever(row.unleveredCash), industry: name, source: `${name}, relevered at this company's debt (${from(r)})` };
     }
   }
-  return { beta: relever(INDUSTRY_BETAS[region][MARKET].unleveredCash), industry: 'Whole market', source: from(region) };
+  return {
+    beta: relever(INDUSTRY_BETAS[region][MARKET].unleveredCash),
+    industry: 'Whole market',
+    source: `Whole market, relevered at this company's debt (${from(region)})`,
+  };
 }

@@ -56,7 +56,7 @@ WACC           = E/V x Re + D/V x Rd x (1 - tax rate)`}</pre>
         <p className="leading-relaxed text-[var(--text-dim)]">
           Beta is Damodaran&apos;s industry beta for the company&apos;s region (January 2026),
           relevered at the company&apos;s own debt; banks and insurers take the industry&apos;s
-          levered beta.
+          levered beta, or their own regression beta where that is higher.
         </p>
         <p className="leading-relaxed text-[var(--text-dim)]">
           Two guards apply, because reported inputs are sometimes not what they claim to be. Beta is

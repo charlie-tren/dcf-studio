@@ -182,7 +182,7 @@ export function buildWacc(args: WaccArgs): WaccBreakdown {
     betaClamped: clamped,
     betaAdjusted: adjusted,
     ...(args.bottomUp
-      ? { betaSource: `${args.bottomUp.industry}, relevered at this company's debt (${args.bottomUp.source})` }
+      ? { betaSource: args.bottomUp.source }
       : {}),
     costOfEquity,
     costOfDebt: debt.rate,
