@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { declinedByModel, publishableRatio, guardCoverage, guardFailures, riskFreeForRun } from '@/lib/batch';
+import { declinedByModel, publishableRatio, guardCoverage, guardFailures, carryForward, riskFreeForRun } from "@/lib/batch";
 import { buildValuation } from '@/lib/valuation';
 import type { RawTicker } from '@/lib/yahoo';
 
@@ -123,6 +123,34 @@ describe('guardFailures', () => {
     // run before) and wrote 499 rows over 541; guardCoverage passed it.
     const why = guardFailures(41, 625);
     expect(why).toContain('41');
+  });
+});
+
+describe('carryForward', () => {
+  const prior = {
+    as_of: '2026-12-12',
+    ratios: { VZ: 1.9, WDS: 1.4, OLD: 1.2 },
+    prices: { VZ: [40, 'USD'], WDS: [25, 'AUD'], OLD: [10, 'USD'] },
+    names: { VZ: 'Verizon', WDS: 'Woodside', OLD: 'Old' },
+    debt_heavy: ['VZ'],
+    carried: { OLD: '2026-12-01' },
+  };
+
+  it("keeps the last published row, dated, for a company Yahoo refused this run", () => {
+    // 13/12/2026: a throttled run dropped VZ, WDS, WHC, MTS off the Top 50 for a day.
+    const out = carryForward(['VZ', 'WDS', 'NEW'], prior, '2026-12-13');
+    expect(out.map((r) => r.ticker)).toEqual(['VZ', 'WDS']);
+    expect(out[0]).toMatchObject({ ratio: 1.9, price: 40, currency: 'USD', name: 'Verizon', debtHeavy: true, since: '2026-12-12' });
+    expect(out[1].debtHeavy).toBe(false);
+  });
+
+  it('keeps the original date on a row carried again, and drops it after a week', () => {
+    expect(carryForward(['OLD'], prior, '2026-12-08')[0].since).toBe('2026-12-01');
+    expect(carryForward(['OLD'], prior, '2026-12-09')).toEqual([]);
+  });
+
+  it('carries nothing without a prior file', () => {
+    expect(carryForward(['VZ'], null, '2026-12-13')).toEqual([]);
   });
 });
 

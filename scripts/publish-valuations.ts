@@ -27,7 +27,7 @@ import { writeFile, readFile } from 'node:fs/promises';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildValuation } from '../lib/valuation';
-import { declinedByModel, publishableRatio, guardCoverage, guardFailures, riskFreeForRun } from '../lib/batch';
+import { declinedByModel, publishableRatio, guardCoverage, guardFailures, carryForward, riskFreeForRun } from '../lib/batch';
 import { resolveRiskFree } from '../lib/riskfree';
 import { fetchFxRate, fetchTicker } from '../lib/yahoo';
 
@@ -51,7 +51,7 @@ const UNIVERSE = 'https://charlietrenorden.com/crosscheck/tickers.json';
 const CONCURRENCY = 4;
 const RETRY_PAUSE_MS = 60_000;
 
-type Row = { ticker: string; name: string; ratio: number; price: number; currency: string; debtWeight: number };
+type Row = { ticker: string; name: string; ratio: number; price: number; currency: string; debtHeavy: boolean };
 
 /**
  * Above this share of capital in debt the Top 50 leaves a company out: the shares are a thin
@@ -76,10 +76,9 @@ async function pool<T, R>(items: T[], n: number, fn: (item: T) => Promise<R>): P
   return out;
 }
 
-async function previousCount(): Promise<number | null> {
+async function previousFile() {
   try {
-    const prior = JSON.parse(await readFile(OUT, 'utf8'));
-    return typeof prior.published === 'number' ? prior.published : null;
+    return JSON.parse(await readFile(OUT, 'utf8'));
   } catch {
     return null;
   }
@@ -98,7 +97,7 @@ async function main() {
   const deps = { fetchTicker, fetchFxRate, resolveRiskFree: async (t: string) => rateFor(t) };
 
   const started = Date.now();
-  let failed = 0;
+  const failed: string[] = [];
   let dropped = 0;
   let declined = 0;
 
@@ -127,14 +126,14 @@ async function main() {
         // one that needs a history nobody had started keeping.
         price: Number(v.fundamentals.price.toFixed(4)),
         currency: v.fundamentals.quoteCurrency,
-        debtWeight: v.excessReturns ? 0 : v.wacc.debtWeight,
+        debtHeavy: !v.excessReturns && v.wacc.debtWeight > TOP_MAX_DEBT_WEIGHT,
       };
     } catch {
       // A company the model cannot value is an ordinary outcome here, not an error:
       // no statements, a currency with no rate, a blocked perpetuity. It is COUNTED,
       // because a run where that number jumps is the signal that something upstream
       // broke.
-      if (lastTry) failed++;
+      if (lastTry) failed.push(ticker);
       else retry.push(ticker);
       return null;
     }
@@ -149,15 +148,20 @@ async function main() {
     results.push(...(await pool(retry, 1, value(true))));
   }
 
-  const rows = results.filter((r): r is Row => r !== null);
+  const prior = await previousFile();
+  const today = new Date().toISOString().slice(0, 10);
+  const carried = carryForward(failed, prior, today);
+  const rows = [...results.filter((r): r is Row => r !== null), ...carried];
   const secs = (Date.now() - started) / 1000;
   console.log(
     `valued ${rows.length}, declined ${declined} as the wrong tool, ` +
-      `dropped ${dropped} as implausible, ${failed} could not be ` +
-      `modelled, in ${(secs / 60).toFixed(1)} min`
+      `dropped ${dropped} as implausible, ${failed.length} could not be ` +
+      `modelled (${carried.length} carried from the last run), in ${(secs / 60).toFixed(1)} min`
   );
 
-  const why = guardCoverage(rows.length, await previousCount()) ?? guardFailures(failed, tickers.length);
+  const why =
+    guardCoverage(rows.length, typeof prior?.published === 'number' ? prior.published : null) ??
+    guardFailures(failed.length - carried.length, tickers.length);
   if (why) {
     console.error(`REFUSING TO WRITE: ${why}`);
     process.exit(1);
@@ -170,7 +174,7 @@ async function main() {
       {
         site: 'DCF Studio',
         url: 'https://dcf.charlietrenorden.com/',
-        as_of: new Date().toISOString().slice(0, 10),
+        as_of: today,
         // What the number IS, stated in the file, because a bare ratio invites the
         // reader to treat it as a price.
         measure:
@@ -184,11 +188,13 @@ async function main() {
         // no reading: the model declined it, which is different from failing on it.
         declined_by_model: declined,
         dropped_implausible: dropped,
-        could_not_model: failed,
+        could_not_model: failed.length - carried.length,
         ratios: Object.fromEntries(rows.map((r) => [r.ticker, r.ratio])),
         prices: Object.fromEntries(rows.map((r) => [r.ticker, [r.price, r.currency]])),
         names: Object.fromEntries(rows.map((r) => [r.ticker, r.name])),
-        debt_heavy: rows.filter((r) => r.debtWeight > TOP_MAX_DEBT_WEIGHT).map((r) => r.ticker),
+        debt_heavy: rows.filter((r) => r.debtHeavy).map((r) => r.ticker),
+        // Yahoo refused these this run: last run's row, priced on this date.
+        carried: Object.fromEntries(carried.map((r) => [r.ticker, r.since])),
       },
       null,
       1

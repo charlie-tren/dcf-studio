@@ -84,6 +84,35 @@ export function guardFailures(failed: number, attempted: number): string | null 
   return `${failed} of ${attempted} companies failed on their retry, above ${MAX_FAILED}. That is a throttled run, so nothing was written.`;
 }
 
+/** A carried row older than this is dropped: the company is gone or broken, not throttled. */
+export const MAX_CARRY_DAYS = 7;
+
+type PriorFile = {
+  as_of: string;
+  ratios: Record<string, number>;
+  prices: Record<string, (number | string)[]>;
+  names: Record<string, string>;
+  debt_heavy: string[];
+  carried?: Record<string, string>;
+};
+export type CarriedRow = { ticker: string; name: string; ratio: number; price: number; currency: string; debtHeavy: boolean; since: string };
+
+/**
+ * The last published row for each company that threw on its retry, dated by the day its price was struck.
+ * 13/12/2026: a throttled run dropped VZ, WDS, WHC and MTS off the Top 50 until the next day's run.
+ */
+export function carryForward(failed: string[], prior: PriorFile | null, today: string): CarriedRow[] {
+  if (!prior) return [];
+  return failed.flatMap((ticker) => {
+    const ratio = prior.ratios[ticker];
+    const since = prior.carried?.[ticker] ?? prior.as_of;
+    const age = (Date.parse(today) - Date.parse(since)) / 86_400_000;
+    if (ratio === undefined || !(age <= MAX_CARRY_DAYS)) return [];
+    const [price, currency] = prior.prices[ticker] ?? [];
+    return [{ ticker, name: prior.names[ticker] ?? ticker, ratio, price: Number(price), currency: String(currency), debtHeavy: prior.debt_heavy.includes(ticker), since }];
+  });
+}
+
 /**
  * One risk-free rate per market for the whole run, resolved before any company is valued. Where the
  * market has a live source, an assumed rate means the fetch failed: retry, then refuse the run.
