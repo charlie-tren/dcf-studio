@@ -270,6 +270,49 @@ function baseGrowthPath(
   return [...first, ...fade];
 }
 
+/**
+ * Years 1-2 never earn a higher margin than consensus EPS implies; from year 2 the margin fades
+ * back in a straight line to the mean by the final year, so the terminal is untouched.
+ *
+ * The four-year mean margin carries the 2022 commodity peak into the forecast: on 13/12/2026 the
+ * model's year-one EPS was 3.0x consensus for LEN, 2.6x WHC, 2.2x FMG, 20x SMR, and those names
+ * held ten Top 50 places. EPS is consensus (usually adjusted, so at or above GAAP), which makes it
+ * a lenient cap; it only ever lowers a margin. Measured on one cached pass of the 541 published
+ * names: median 0.681 -> 0.677, 0.5-2x 354 -> 357, >2x 22 -> 19, <0.5x 165 -> 165; 120 names bind,
+ * 38 move >5% (WHC 2.61 -> 2.02, SMR 2.53 -> 1.74, LEN 2.47 -> 1.89, CIA 2.58 -> 1.86, MOS 1.69 ->
+ * 1.17, LULU 1.78 -> 1.48). The earlier rejection was of consensus margin as a REPLACEMENT, which
+ * raised the cyclicals.
+ *
+ * `epsToReporting` gives the rate from the EPS currency to the accounts', or null where it cannot
+ * (an EPS currency that is neither reporting nor quote is left uncapped rather than guessed).
+ */
+export function capMarginToConsensus(
+  a: Assumptions,
+  f: Fundamentals,
+  epsToReporting: (currency: string) => number | null
+): number[] {
+  const margins = a.ebitMargin;
+  const n = margins.length;
+  const eps = ['0y', '+1y'].map((p) => f.analystEps?.find((e) => e.period === p));
+  if (n < 3 || eps.some((e) => !e) || f.bridge.shares <= 0 || a.taxRate >= 1) return margins;
+  const interest = Math.abs(f.years[0]?.interestExpense?.value ?? 0);
+  let revenue = f.years[0]?.revenue.value ?? 0;
+  const caps: number[] = [];
+  for (let k = 0; k < 2; k++) {
+    const e = eps[k]!;
+    const rate = epsToReporting(e.currency);
+    revenue *= 1 + a.revenueGrowth[k];
+    if (rate === null || revenue <= 0) return margins;
+    const netIncome = e.eps * rate * f.bridge.shares;
+    caps.push(Math.max((netIncome / (1 - a.taxRate) + interest) / revenue, 0));
+  }
+  const m0 = Math.min(margins[0], caps[0]);
+  const m1 = Math.min(margins[1], caps[1]);
+  if (m0 === margins[0] && m1 === margins[1]) return margins;
+  const end = margins[n - 1];
+  return [m0, m1, ...Array.from({ length: n - 2 }, (_, i) => m1 + (end - m1) * ((i + 1) / (n - 2)))];
+}
+
 export type ScenarioResult = {
   assumptions: Assumptions;
   drivers: HistoricalDrivers;

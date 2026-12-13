@@ -104,6 +104,8 @@ export type Fundamentals = {
   rawBeta: number | null;
   /** Consensus revenue estimates, nearest period first. Empty when uncovered. */
   analystRevenue: { period: string; revenue: number; analysts: number }[];
+  /** Consensus EPS for the same years, in the currency analysts quote it in (not always the accounts'). */
+  analystEps?: { period: string; eps: number; currency: string }[];
   /** What sits between enterprise value and the ordinary shareholder, at the newest balance sheet. */
   bridge: EquityBridge;
   flags: DataQualityFlag[];

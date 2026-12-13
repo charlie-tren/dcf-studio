@@ -5,7 +5,7 @@ import { majorCurrency, priceInReportingCurrency, toQuoteDisplayUnits } from './
 import { marketFor } from './markets';
 import { normalise } from './normalise';
 import { resolveRiskFree as liveResolveRiskFree, type RiskFree } from './riskfree';
-import { buildScenario } from './scenarios';
+import { buildScenario, capMarginToConsensus } from './scenarios';
 import { sensitivityGrid, type SensitivityGrid } from './sensitivity';
 import { buildWacc } from './wacc';
 import { betaRegion, bottomUpBeta } from './industryBetas';
@@ -222,8 +222,10 @@ export function valueFundamentals(
   });
 
   const scenario = buildScenario(inReporting, request.scenario, request.horizonYears, wacc.wacc);
+  const epsToReporting = (c: string) => (c === fundamentals.reportingCurrency ? 1 : c === fxContext.quoteCurrency || c === majorCurrency(fundamentals.quoteCurrency) ? 1 / fxRate : null);
+  const capped = capMarginToConsensus(scenario.assumptions, fundamentals, epsToReporting);
   const overrides = request.overrides ?? {};
-  const assumptions: Assumptions = { ...scenario.assumptions, ...overrides };
+  const assumptions: Assumptions = { ...scenario.assumptions, ebitMargin: capped, ...overrides };
 
   const inputs = {
     baseRevenue: latest.revenue.value,

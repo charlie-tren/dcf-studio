@@ -117,7 +117,9 @@ WACC           = E/V x Re + D/V x Rd x (1 - tax rate)`}</pre>
             <strong>Base</strong> - analyst revenue estimates for the first two years, then fading in a
             straight line to terminal growth by the last year, from whichever of the two years is nearer
             terminal growth, or from terminal growth when the two sit either side of it (from the historical growth rate where there is no coverage). Mean EBIT margin, mean capex and D&amp;A as a share of revenue, and
-            the median effective tax rate, from the company&apos;s own reported history.
+            the median effective tax rate, from the company&apos;s own reported history. In the first two
+            years the margin is no higher than analysts&apos; earnings estimates imply, returning to the mean
+            by the last year.
           </li>
           <li>
             <strong>Bull</strong> - Base plus 3pp of revenue growth, 2pp of EBIT margin and 0.5pp of

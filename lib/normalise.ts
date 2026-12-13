@@ -442,6 +442,11 @@ export function normalise(ticker: string, raw: RawTicker): Fundamentals {
       analysts: asNumber(nested(t, ['revenueEstimate', 'numberOfAnalysts'])) ?? 0,
     }))
     .filter((t) => t.revenue > 0);
+  const analystEps = trend.flatMap((t) => {
+    const eps = asNumber(nested(t, ['earningsEstimate', 'avg']));
+    const currency = nested(t, ['earningsEstimate', 'earningsCurrency']);
+    return eps === null ? [] : [{ period: String(t.period), eps, currency: String(currency ?? reportingCurrency) }];
+  });
 
   if (analystRevenue.length === 0) {
     flags.push({
@@ -477,6 +482,7 @@ export function normalise(ticker: string, raw: RawTicker): Fundamentals {
     marketCap,
     rawBeta: asNumber(nested(raw.quote.defaultKeyStatistics, ['beta'])),
     analystRevenue,
+    analystEps,
     bridge: inQuotedUnits(equityBridge(rows, raw.quarterBalance, years[0], flags, float), raw, flags),
     flags,
   };

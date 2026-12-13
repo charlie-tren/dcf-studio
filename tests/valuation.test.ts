@@ -159,6 +159,54 @@ describe('buildValuation', () => {
   });
 });
 
+describe('buildValuation - consensus EPS caps the near-term margin', () => {
+  function withEps(eps0: number, eps1: number, currency = 'USD') {
+    const raw: RawTicker = JSON.parse(readFileSync('tests/fixtures/MSFT.json', 'utf8'));
+    const trend = (raw.quote.earningsTrend as { trend: Record<string, any>[] }).trend;
+    for (const t of trend) {
+      if (t.period === '0y') t.earningsEstimate = { ...t.earningsEstimate, avg: eps0, earningsCurrency: currency };
+      if (t.period === '+1y') t.earningsEstimate = { ...t.earningsEstimate, avg: eps1, earningsCurrency: currency };
+    }
+    return {
+      fetchTicker: async () => raw,
+      fetchFxRate: async () => 1.45,
+      resolveRiskFree: async () => ({ rate: 0.042, source: 'test', assumed: false }),
+    };
+  }
+
+  it('leaves the margin alone when analysts expect at least the mean margin', async () => {
+    const v = await buildValuation('MSFT', { scenario: 'base', horizonYears: 10 }, withEps(1000, 1000));
+    expect(new Set(v.assumptions.ebitMargin).size).toBe(1);
+  });
+
+  it('caps years 1-2 at the margin consensus EPS implies, then fades back to the mean by year 10', async () => {
+    const free = await buildValuation('MSFT', { scenario: 'base', horizonYears: 10 }, withEps(1000, 1000));
+    const mean = free.assumptions.ebitMargin[0];
+    const v = await buildValuation('MSFT', { scenario: 'base', horizonYears: 10 }, withEps(2, 3));
+    const m = v.assumptions.ebitMargin;
+    expect(m[0]).toBeLessThan(mean);
+    expect(m[1]).toBeLessThan(mean);
+    expect(m[1]).toBeGreaterThan(m[0]);
+    expect(m[9]).toBeCloseTo(mean, 10);
+    for (let i = 2; i < 10; i++) expect(m[i]).toBeGreaterThanOrEqual(m[i - 1]);
+    expect(v.valuePerShareQuoted).toBeLessThan(free.valuePerShareQuoted);
+  });
+
+  it('does not guess at an EPS currency that is neither reporting nor quote', async () => {
+    const eur = await buildValuation('MSFT', { scenario: 'base', horizonYears: 10 }, withEps(2, 3, 'EUR'));
+    expect(new Set(eur.assumptions.ebitMargin).size).toBe(1);
+  });
+
+  it('does not cap user overrides', async () => {
+    const v = await buildValuation(
+      'MSFT',
+      { scenario: 'base', horizonYears: 10, overrides: { ebitMargin: Array(10).fill(0.5) } },
+      withEps(2, 3)
+    );
+    expect(v.assumptions.ebitMargin).toEqual(Array(10).fill(0.5));
+  });
+});
+
 describe('buildValuation - every fixture yields a finite, sane result', () => {
   const ALL = ['MSFT', 'BHP.AX', 'ARB.AX', 'CBA.AX', 'SGP.AX', 'MSB.AX', 'SHEL.L', 'RY.TO'];
 
