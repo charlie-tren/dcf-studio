@@ -70,6 +70,20 @@ export function guardCoverage(published: number, previous: number | null): strin
   );
 }
 
+/** Above this many companies that threw on their retry, the run was throttled, not the companies. */
+export const MAX_FAILED = 20;
+
+/**
+ * 13/12/2026: a second publish that day lost every ticker after VRT to Yahoo 429s (41 failed,
+ * against 1 the run before) and wrote 499 rows over 541. guardCoverage passed it, and Crosscheck
+ * lost its DCF leg on ~40 names until the next run. Keeping yesterday's file is the better failure.
+ * Past fortnight: 0-1 failed on clean runs, 9-19 on mild ones, 29-105 when throttled.
+ */
+export function guardFailures(failed: number, attempted: number): string | null {
+  if (failed <= MAX_FAILED) return null;
+  return `${failed} of ${attempted} companies failed on their retry, above ${MAX_FAILED}. That is a throttled run, so nothing was written.`;
+}
+
 /**
  * One risk-free rate per market for the whole run, resolved before any company is valued. Where the
  * market has a live source, an assumed rate means the fetch failed: retry, then refuse the run.

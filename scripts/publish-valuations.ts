@@ -27,7 +27,7 @@ import { writeFile, readFile } from 'node:fs/promises';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildValuation } from '../lib/valuation';
-import { declinedByModel, publishableRatio, guardCoverage, riskFreeForRun } from '../lib/batch';
+import { declinedByModel, publishableRatio, guardCoverage, guardFailures, riskFreeForRun } from '../lib/batch';
 import { resolveRiskFree } from '../lib/riskfree';
 import { fetchFxRate, fetchTicker } from '../lib/yahoo';
 
@@ -157,7 +157,7 @@ async function main() {
       `modelled, in ${(secs / 60).toFixed(1)} min`
   );
 
-  const why = guardCoverage(rows.length, await previousCount());
+  const why = guardCoverage(rows.length, await previousCount()) ?? guardFailures(failed, tickers.length);
   if (why) {
     console.error(`REFUSING TO WRITE: ${why}`);
     process.exit(1);

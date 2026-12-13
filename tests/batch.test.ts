@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { declinedByModel, publishableRatio, guardCoverage, riskFreeForRun } from '@/lib/batch';
+import { declinedByModel, publishableRatio, guardCoverage, guardFailures, riskFreeForRun } from '@/lib/batch';
 import { buildValuation } from '@/lib/valuation';
 import type { RawTicker } from '@/lib/yahoo';
 
@@ -110,6 +110,19 @@ describe('guardCoverage', () => {
   it('draws the line at half, the same place every other guard on the estate does', () => {
     expect(guardCoverage(300, 600)).toBeNull();
     expect(guardCoverage(299, 600)).not.toBeNull();
+  });
+});
+
+describe('guardFailures', () => {
+  it('accepts the one or two companies an ordinary run cannot model', () => {
+    expect(guardFailures(1, 625)).toBeNull();
+  });
+
+  it('refuses a run where Yahoo throttled the tail, though coverage held above half', () => {
+    // 13/12/2026: a second publish that day lost every ticker after VRT (41 against 1 the
+    // run before) and wrote 499 rows over 541; guardCoverage passed it.
+    const why = guardFailures(41, 625);
+    expect(why).toContain('41');
   });
 });
 
