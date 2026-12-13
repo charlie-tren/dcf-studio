@@ -4,15 +4,15 @@
  "as_of": "2026-12-13",
  "measure": "implied value per share divided by market price, base case, 10-year forecast",
  "note": "An ORDERING, not a fair value. This model on defaults runs systematically below market prices, so rank these rather than printing them.",
- "attempted": 625,
- "published": 499,
- "declined_by_model": 31,
- "dropped_implausible": 54,
- "could_not_model": 41,
+ "attempted": 621,
+ "published": 536,
+ "declined_by_model": 26,
+ "dropped_implausible": 58,
+ "could_not_model": 1,
  "ratios": {
   "A": 0.5203,
-  "A2M.AX": 0.7187,
-  "AAI.AX": 0.7021,
+  "A2M.AX": 0.7189,
+  "AAI.AX": 0.7026,
   "AAPL": 0.5548,
   "ABBV": 0.7054,
   "ABNB": 0.5761,
@@ -33,11 +33,11 @@
   "AKAM": 0.1887,
   "ALD.AX": 0.1658,
   "ALGN": 0.8426,
+  "ALK.AX": 0.5907,
   "ALL": 1.7634,
   "ALL.AX": 0.4094,
   "ALLE": 0.7869,
   "AMAT": 0.8833,
-  "AMC.AX": 0.8359,
   "AMCR": 0.6945,
   "AMD": 0.4265,
   "AME": 0.7304,
@@ -47,7 +47,7 @@
   "AMT": 0.383,
   "AMZN": 0.4526,
   "ANET": 0.777,
-  "ANN.AX": 0.2961,
+  "ANN.AX": 0.2963,
   "AON": 0.7038,
   "AOS": 0.8344,
   "APA": 2.7823,
@@ -75,7 +75,7 @@
   "BEN.AX": 0.694,
   "BF-B": 0.9576,
   "BG": 0.5475,
-  "BHP.AX": 0.7693,
+  "BHP.AX": 0.7696,
   "BIIB": 0.578,
   "BKNG": 1.1753,
   "BKR": 0.7678,
@@ -86,9 +86,10 @@
   "BR": 0.7359,
   "BRG.AX": 0.6711,
   "BRO": 1.3604,
+  "BSL.AX": 0.3442,
   "BSX": 0.6096,
   "BX": 0.2126,
-  "BXB.AX": 0.5117,
+  "BXB.AX": 0.5119,
   "C": 0.5475,
   "CAH": 0.5575,
   "CAR.AX": 0.4493,
@@ -112,7 +113,7 @@
   "CHRW": 0.6604,
   "CHTR": 6.5295,
   "CI": 2.033,
-  "CIA.AX": 1.8645,
+  "CIA.AX": 1.8672,
   "CIEN": 0.2925,
   "CINF": 1.6755,
   "CL": 0.6932,
@@ -134,12 +135,13 @@
   "COST": 0.4085,
   "CPAY": 0.7986,
   "CPRT": 1.1687,
+  "CPU.AX": 0.2696,
   "CRH": 0.7251,
   "CRL": 0.2149,
   "CRM": 0.294,
   "CSCO": 0.583,
   "CSGP": 0.1698,
-  "CSL.AX": 0.3297,
+  "CSL.AX": 0.3299,
   "CSX": 0.8653,
   "CTAS": 0.4724,
   "CTSH": 1.4653,
@@ -194,7 +196,7 @@
   "EXR": 0.3699,
   "FANG": 1.636,
   "FAST": 0.5162,
-  "FCX": 0.9152,
+  "FCX": 0.9137,
   "FDS": 0.4943,
   "FDX": 0.807,
   "FE": 0.1113,
@@ -207,7 +209,7 @@
   "FIX": 0.8655,
   "FLEX": 1.1043,
   "FLT.AX": 1.5169,
-  "FMG.AX": 1.6436,
+  "FMG.AX": 1.6382,
   "FOXA": 2.4085,
   "FRT": 0.3598,
   "FSLR": 1.0432,
@@ -230,7 +232,7 @@
   "GPC": 0.6749,
   "GPN": 1.1701,
   "GPT.AX": 0.7118,
-  "GQG.AX": 3.4771,
+  "GQG.AX": 3.4784,
   "GRMN": 0.612,
   "GS": 0.6034,
   "GWW": 0.6132,
@@ -276,7 +278,7 @@
   "JBHT": 0.7248,
   "JBL": 1.6493,
   "JCI": 0.4559,
-  "JHX.AX": 1.1233,
+  "JHX.AX": 1.1237,
   "JKHY": 0.9473,
   "JNJ": 0.5603,
   "JPM": 0.8085,
@@ -299,14 +301,14 @@
   "LLY": 0.4376,
   "LMT": 1.0207,
   "LNT": 0.3701,
-  "LNW.AX": 0.8118,
+  "LNW.AX": 0.8121,
   "LOV.AX": 1.1018,
   "LOW": 0.5799,
   "LRCX": 0.8509,
   "LULU": 1.4761,
   "LVS": 0.4063,
   "LYB": 1.0553,
-  "LYC.AX": 0.194,
+  "LYC.AX": 0.1972,
   "LYV": 0.2885,
   "MAA": 0.4128,
   "MAR": 0.4516,
@@ -315,7 +317,7 @@
   "MCHP": 0.6377,
   "MCK": 0.8092,
   "MCO": 0.1748,
-  "MCY.AX": 0.374,
+  "MCY.AX": 0.3741,
   "MDLZ": 0.7146,
   "MDT": 0.6341,
   "MET": 0.7622,
@@ -330,6 +332,7 @@
   "MPC": 1.3555,
   "MPL.AX": 0.4266,
   "MPWR": 0.6165,
+  "MQG.AX": 0.534,
   "MRK": 0.5963,
   "MRSH": 0.4763,
   "MRVL": 0.6226,
@@ -338,13 +341,13 @@
   "MSI": 0.4703,
   "MTB": 1.3603,
   "MTD": 0.5522,
+  "MTS.AX": 2.1443,
   "MU": 0.3867,
   "NAB.AX": 0.7988,
   "NDAQ": 0.3894,
   "NDSN": 0.4906,
   "NEE": 0.1996,
   "NEM": 0.6545,
-  "NEM.AX": 0.449,
   "NFLX": 0.9006,
   "NHC.AX": 1.3716,
   "NHF.AX": 0.8327,
@@ -353,7 +356,7 @@
   "NOW": 0.2088,
   "NRG": 0.4307,
   "NSC": 0.8943,
-  "NST.AX": 0.5024,
+  "NST.AX": 0.4874,
   "NTAP": 0.8193,
   "NTRS": 0.6375,
   "NUE": 1.1911,
@@ -361,7 +364,6 @@
   "NVR": 1.2533,
   "NWH.AX": 0.7463,
   "NWL.AX": 0.1746,
-  "NWS.AX": 0.4373,
   "NWSA": 0.6019,
   "NXPI": 0.6934,
   "O": 0.2224,
@@ -387,7 +389,7 @@
   "PHM": 1.4253,
   "PKG": 0.8761,
   "PLD": 0.2817,
-  "PLS.AX": 0.7143,
+  "PLS.AX": 0.7034,
   "PM": 0.6882,
   "PME.AX": 0.2503,
   "PMV.AX": 1.1505,
@@ -398,14 +400,14 @@
   "PPL": 0.2678,
   "PRN.AX": 0.8641,
   "PRU": 1.075,
-  "PRU.AX": 3.1645,
+  "PRU.AX": 3.1655,
   "PSA": 0.8272,
   "PSX": 0.7097,
   "PTC": 0.3396,
   "PWR": 0.3701,
   "PYPL": 0.7031,
   "QAN.AX": 1.7327,
-  "QBE.AX": 1.2541,
+  "QBE.AX": 1.2546,
   "QCOM": 0.8135,
   "RCL": 0.2259,
   "RDX.AX": 1.0946,
@@ -414,11 +416,10 @@
   "REGN": 0.738,
   "REH.AX": 0.1236,
   "RF": 1.2413,
-  "RIO.AX": 0.87,
+  "RIO.AX": 0.8704,
   "RJF": 0.8444,
-  "RL": 0.6815,
+  "RL": 0.69,
   "RMD": 0.7368,
-  "RMD.AX": 0.8849,
   "RMS.AX": 0.5689,
   "ROK": 0.5208,
   "ROL": 0.616,
@@ -426,18 +427,18 @@
   "ROST": 0.641,
   "RRL.AX": 0.7433,
   "RSG": 0.3949,
-  "RSG.AX": 1.4537,
+  "RSG.AX": 1.4543,
   "RTX": 0.2672,
   "RVTY": 0.4887,
-  "RWC.AX": 0.7081,
-  "S32.AX": 0.2206,
+  "RWC.AX": 0.7083,
+  "S32.AX": 0.2207,
   "SBAC": 0.5773,
   "SBUX": 0.401,
   "SCG.AX": 0.3463,
   "SCHW": 0.458,
   "SDF.AX": 0.7029,
   "SEK.AX": 0.3437,
-  "SFR.AX": 0.5613,
+  "SFR.AX": 0.5609,
   "SGH.AX": 0.1812,
   "SGP.AX": 0.9025,
   "SHL.AX": 0.8071,
@@ -445,15 +446,16 @@
   "SJM": 1.1771,
   "SLB": 1.1136,
   "SMCI": 3.1707,
-  "SMR.AX": 1.7436,
+  "SMR.AX": 1.7443,
   "SNA": 0.9233,
   "SNPS": 0.5711,
   "SO": 0.1707,
   "SOLV": 0.7021,
   "SPGI": 0.3301,
-  "SPK.AX": 1.5083,
+  "SPK.AX": 1.5088,
   "STE": 0.5306,
   "STLD": 1.4958,
+  "STO.AX": 1.2179,
   "STT": 0.6044,
   "STX": 0.8007,
   "STZ": 1.0476,
@@ -508,7 +510,42 @@
   "VNT.AX": 1.0509,
   "VRSK": 0.7299,
   "VRSN": 0.4513,
-  "VRT": 0.8653
+  "VRT": 0.8653,
+  "VRTX": 0.4279,
+  "VST": 0.8974,
+  "VTR": 0.1346,
+  "VZ": 1.6887,
+  "WAB": 0.4043,
+  "WAF.AX": 1.177,
+  "WAT": 0.2352,
+  "WBC.AX": 0.701,
+  "WDC": 0.7606,
+  "WDS.AX": 1.472,
+  "WEC": 0.2659,
+  "WELL": 0.1362,
+  "WES.AX": 0.6139,
+  "WFC": 0.953,
+  "WGX.AX": 0.2539,
+  "WHC.AX": 2.0236,
+  "WM": 0.3724,
+  "WMB": 0.4023,
+  "WMT": 0.3028,
+  "WOR.AX": 0.8884,
+  "WRB": 1.0076,
+  "WSM": 0.8566,
+  "WST": 0.3938,
+  "WTC.AX": 0.1805,
+  "WTW": 0.3569,
+  "WY": 0.6189,
+  "WYNN": 0.108,
+  "XOM": 1.2674,
+  "XRO.AX": 0.1724,
+  "XYL": 0.5568,
+  "XYZ": 0.4217,
+  "YUM": 0.6188,
+  "ZBH": 0.5442,
+  "ZBRA": 0.8533,
+  "ZTS": 0.9736
  },
  "prices": {
   "A": [
@@ -603,6 +640,10 @@
    147.63,
    "USD"
   ],
+  "ALK.AX": [
+   1.805,
+   "AUD"
+  ],
   "ALL": [
    251.04,
    "USD"
@@ -618,10 +659,6 @@
   "AMAT": [
    309.87,
    "USD"
-  ],
-  "AMC.AX": [
-   65.73,
-   "AUD"
   ],
   "AMCR": [
    42.69,
@@ -815,6 +852,10 @@
    73.1,
    "USD"
   ],
+  "BSL.AX": [
+   32.88,
+   "AUD"
+  ],
   "BSX": [
    43.96,
    "USD"
@@ -1006,6 +1047,10 @@
   "CPRT": [
    32.02,
    "USD"
+  ],
+  "CPU.AX": [
+   49.09,
+   "AUD"
   ],
   "CRH": [
    90.43,
@@ -1791,6 +1836,10 @@
    1361.21,
    "USD"
   ],
+  "MQG.AX": [
+   230.55,
+   "AUD"
+  ],
   "MRK": [
    139.17,
    "USD"
@@ -1823,6 +1872,10 @@
    1669.49,
    "USD"
   ],
+  "MTS.AX": [
+   2.88,
+   "AUD"
+  ],
   "MU": [
    756.75,
    "USD"
@@ -1846,10 +1899,6 @@
   "NEM": [
    108.16,
    "USD"
-  ],
-  "NEM.AX": [
-   163.4,
-   "AUD"
   ],
   "NFLX": [
    61.89,
@@ -1913,10 +1962,6 @@
   ],
   "NWL.AX": [
    16.56,
-   "AUD"
-  ],
-  "NWS.AX": [
-   45.56,
    "AUD"
   ],
   "NWSA": [
@@ -2143,10 +2188,6 @@
    237.14,
    "USD"
   ],
-  "RMD.AX": [
-   35.66,
-   "AUD"
-  ],
   "RMS.AX": [
    3.82,
    "AUD"
@@ -2286,6 +2327,10 @@
   "STLD": [
    208.88,
    "USD"
+  ],
+  "STO.AX": [
+   9.45,
+   "AUD"
   ],
   "STT": [
    155.05,
@@ -2506,6 +2551,146 @@
   "VRT": [
    172.29,
    "USD"
+  ],
+  "VRTX": [
+   521.38,
+   "USD"
+  ],
+  "VST": [
+   125.45,
+   "USD"
+  ],
+  "VTR": [
+   88.69,
+   "USD"
+  ],
+  "VZ": [
+   47.93,
+   "USD"
+  ],
+  "WAB": [
+   285.99,
+   "USD"
+  ],
+  "WAF.AX": [
+   4.02,
+   "AUD"
+  ],
+  "WAT": [
+   460.78,
+   "USD"
+  ],
+  "WBC.AX": [
+   35.59,
+   "AUD"
+  ],
+  "WDC": [
+   303.89,
+   "USD"
+  ],
+  "WDS.AX": [
+   33.22,
+   "AUD"
+  ],
+  "WEC": [
+   115.05,
+   "USD"
+  ],
+  "WELL": [
+   251.32,
+   "USD"
+  ],
+  "WES.AX": [
+   73.33,
+   "AUD"
+  ],
+  "WFC": [
+   75.61,
+   "USD"
+  ],
+  "WGX.AX": [
+   6.07,
+   "AUD"
+  ],
+  "WHC.AX": [
+   7.92,
+   "AUD"
+  ],
+  "WM": [
+   240.53,
+   "USD"
+  ],
+  "WMB": [
+   68.64,
+   "USD"
+  ],
+  "WMT": [
+   124.17,
+   "USD"
+  ],
+  "WOR.AX": [
+   10.62,
+   "AUD"
+  ],
+  "WRB": [
+   73.28,
+   "USD"
+  ],
+  "WSM": [
+   182.39,
+   "USD"
+  ],
+  "WST": [
+   366.52,
+   "USD"
+  ],
+  "WTC.AX": [
+   52.91,
+   "AUD"
+  ],
+  "WTW": [
+   350.25,
+   "USD"
+  ],
+  "WY": [
+   20.29,
+   "USD"
+  ],
+  "WYNN": [
+   84.7,
+   "USD"
+  ],
+  "XOM": [
+   152.54,
+   "USD"
+  ],
+  "XRO.AX": [
+   77.44,
+   "AUD"
+  ],
+  "XYL": [
+   96.09,
+   "USD"
+  ],
+  "XYZ": [
+   74.63,
+   "USD"
+  ],
+  "YUM": [
+   169.13,
+   "USD"
+  ],
+  "ZBH": [
+   106.69,
+   "USD"
+  ],
+  "ZBRA": [
+   307.62,
+   "USD"
+  ],
+  "ZTS": [
+   81.4,
+   "USD"
   ]
  },
  "names": {
@@ -2532,11 +2717,11 @@
   "AKAM": "Akamai Technologies, Inc.",
   "ALD.AX": "Ampol Limited",
   "ALGN": "Align Technology, Inc.",
+  "ALK.AX": "Alkane Resources Ltd",
   "ALL": "The Allstate Corporation",
   "ALL.AX": "Aristocrat Leisure Limited",
   "ALLE": "Allegion plc",
   "AMAT": "Applied Materials, Inc.",
-  "AMC.AX": "Amcor plc",
   "AMCR": "Amcor plc",
   "AMD": "Advanced Micro Devices, Inc.",
   "AME": "AMETEK, Inc.",
@@ -2585,6 +2770,7 @@
   "BR": "Broadridge Financial Solutions, Inc.",
   "BRG.AX": "Breville Group Limited",
   "BRO": "Brown & Brown, Inc.",
+  "BSL.AX": "BlueScope Steel Limited",
   "BSX": "Boston Scientific Corporation",
   "BX": "Blackstone Inc.",
   "BXB.AX": "Brambles Limited",
@@ -2633,6 +2819,7 @@
   "COST": "Costco Wholesale Corporation",
   "CPAY": "Corpay, Inc.",
   "CPRT": "Copart, Inc.",
+  "CPU.AX": "Computershare Limited",
   "CRH": "CRH plc",
   "CRL": "Charles River Laboratories International, Inc.",
   "CRM": "Salesforce, Inc.",
@@ -2829,6 +3016,7 @@
   "MPC": "Marathon Petroleum Corporation",
   "MPL.AX": "Medibank Private Limited",
   "MPWR": "Monolithic Power Systems, Inc.",
+  "MQG.AX": "Macquarie Group Limited",
   "MRK": "Merck & Co., Inc.",
   "MRSH": "Marsh & McLennan Companies, Inc.",
   "MRVL": "Marvell Technology, Inc.",
@@ -2837,13 +3025,13 @@
   "MSI": "Motorola Solutions, Inc.",
   "MTB": "M&T Bank Corporation",
   "MTD": "Mettler-Toledo International Inc.",
+  "MTS.AX": "Metcash Limited",
   "MU": "Micron Technology, Inc.",
   "NAB.AX": "National Australia Bank Limited",
   "NDAQ": "Nasdaq, Inc.",
   "NDSN": "Nordson Corporation",
   "NEE": "NextEra Energy, Inc.",
   "NEM": "Newmont Corporation",
-  "NEM.AX": "Newmont Corporation",
   "NFLX": "Netflix, Inc.",
   "NHC.AX": "New Hope Corporation Limited",
   "NHF.AX": "nib holdings limited",
@@ -2860,7 +3048,6 @@
   "NVR": "NVR, Inc.",
   "NWH.AX": "NRW Holdings Limited",
   "NWL.AX": "Netwealth Group Limited",
-  "NWS.AX": "News Corporation",
   "NWSA": "News Corporation",
   "NXPI": "NXP Semiconductors N.V.",
   "O": "Realty Income Corporation",
@@ -2917,7 +3104,6 @@
   "RJF": "Raymond James Financial, Inc.",
   "RL": "Ralph Lauren Corporation",
   "RMD": "ResMed Inc.",
-  "RMD.AX": "ResMed Inc.",
   "RMS.AX": "Ramelius Resources Limited",
   "ROK": "Rockwell Automation, Inc.",
   "ROL": "Rollins, Inc.",
@@ -2953,6 +3139,7 @@
   "SPK.AX": "Spark New Zealand Limited",
   "STE": "STERIS plc",
   "STLD": "Steel Dynamics, Inc.",
+  "STO.AX": "Santos Limited",
   "STT": "State Street Corporation",
   "STX": "Seagate Technology Holdings plc",
   "STZ": "Constellation Brands, Inc.",
@@ -3007,9 +3194,45 @@
   "VNT.AX": "Ventia Services Group Limited",
   "VRSK": "Verisk Analytics, Inc.",
   "VRSN": "VeriSign, Inc.",
-  "VRT": "Vertiv Holdings Co"
+  "VRT": "Vertiv Holdings Co",
+  "VRTX": "Vertex Pharmaceuticals Incorporated",
+  "VST": "Vistra Corp.",
+  "VTR": "Ventas, Inc.",
+  "VZ": "Verizon Communications Inc.",
+  "WAB": "Westinghouse Air Brake Technologies Corporation",
+  "WAF.AX": "West African Resources Limited",
+  "WAT": "Waters Corporation",
+  "WBC.AX": "Westpac Banking Corporation",
+  "WDC": "Western Digital Corporation",
+  "WDS.AX": "Woodside Energy Group Ltd",
+  "WEC": "WEC Energy Group, Inc.",
+  "WELL": "Welltower Inc.",
+  "WES.AX": "Wesfarmers Limited",
+  "WFC": "Wells Fargo & Company",
+  "WGX.AX": "Westgold Resources Limited",
+  "WHC.AX": "Whitehaven Coal Limited",
+  "WM": "Waste Management, Inc.",
+  "WMB": "The Williams Companies, Inc.",
+  "WMT": "Walmart Inc.",
+  "WOR.AX": "Worley Limited",
+  "WRB": "W. R. Berkley Corporation",
+  "WSM": "Williams-Sonoma, Inc.",
+  "WST": "West Pharmaceutical Services, Inc.",
+  "WTC.AX": "WiseTech Global Limited",
+  "WTW": "Willis Towers Watson Public Limited Company",
+  "WY": "Weyerhaeuser Company",
+  "WYNN": "Wynn Resorts, Limited",
+  "XOM": "ExxonMobil Holdings Corporation",
+  "XRO.AX": "Xero Limited",
+  "XYL": "Xylem Inc.",
+  "XYZ": "Block, Inc.",
+  "YUM": "Yum! Brands, Inc.",
+  "ZBH": "Zimmer Biomet Holdings, Inc.",
+  "ZBRA": "Zebra Technologies Corporation",
+  "ZTS": "Zoetis Inc."
  },
  "debt_heavy": [
   "CHTR"
- ]
+ ],
+ "carried": {}
 }
