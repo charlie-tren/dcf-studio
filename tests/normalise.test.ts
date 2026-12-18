@@ -243,6 +243,32 @@ describe('normalise - sector and quality flags', () => {
     expect(y2.revenue).toBeCloseTo(56789612380, -3);
   });
 
+  it('puts statements in the units of the trailing figures when revenue, earnings and debt all disagree alike', () => {
+    // EBOS 18/12/2026: every FY26 amount 1.2165x the reported A$ figure; consensus is on the reported one.
+    const raw = fixture('MSFT');
+    const a = raw.statements.find((s) => s.date === '2025-06-30') as Record<string, number>;
+    const truth = { revenue: a.totalRevenue, debt: a.totalDebt, cash: a.cashCashEquivalentsAndShortTermInvestments };
+    const shares = normalise('MSFT', raw).bridge.shares;
+    Object.assign(raw.quote.financialData!, { totalRevenue: a.totalRevenue, totalDebt: a.totalDebt });
+    Object.assign(raw.quote.defaultKeyStatistics!, { mostRecentQuarter: '2025-06-30T00:00:00.000Z', netIncomeToCommon: a.netIncomeCommonStockholders ?? a.netIncome });
+    for (const s of raw.statements as Record<string, unknown>[])
+      for (const [k, v] of Object.entries(s)) if (typeof v === 'number' && !/Shares|shareIssued|EPS|Rate/.test(k)) s[k] = v * 1.2165;
+    const f = normalise('MSFT', raw);
+    expect(f.years[0].revenue.value).toBeCloseTo(truth.revenue, -3);
+    expect(f.bridge.totalDebt).toBeCloseTo(truth.debt, -3);
+    expect(f.bridge.cash).toBeCloseTo(truth.cash, -3);
+    expect(f.bridge.shares).toBe(shares);
+    expect(f.flags.some((x) => x.code === 'STATEMENT_UNITS')).toBe(true);
+  });
+
+  it('leaves statements alone when the trailing year is not the annual one', () => {
+    const raw = fixture('MSFT');
+    const a = raw.statements.find((s) => s.date === '2025-06-30') as Record<string, number>;
+    Object.assign(raw.quote.financialData!, { totalRevenue: a.totalRevenue * 1.1, totalDebt: a.totalDebt * 1.1 });
+    Object.assign(raw.quote.defaultKeyStatistics!, { mostRecentQuarter: '2025-09-30T00:00:00.000Z', netIncomeToCommon: a.netIncome * 1.1 });
+    expect(normalise('MSFT', raw).years[0].revenue.value).toBe(a.totalRevenue);
+  });
+
   it('leaves estimates alone when the year-ago figure is a year the accounts do not have yet', () => {
     // ADI: estimates for FY27, accounts to FY25; the 38% gap is a year of growth, not a basis.
     const raw = fixture('MSFT');

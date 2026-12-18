@@ -327,9 +327,19 @@ export function normalise(ticker: string, raw: RawTicker): Fundamentals {
 
   // lib/yahoo.ts already normalises period ends to ISO and sorts newest first,
   // but sort again so a hand-built or re-ordered fixture cannot mislead us.
-  const rows = [...raw.statements].sort((a, b) =>
+  const sorted = [...raw.statements].sort((a, b) =>
     String(b.date).localeCompare(String(a.date))
   );
+  const unit = statementUnit(raw, sorted);
+  const rows = unit === 1 ? sorted : sorted.map((r) => inUnit(r, unit));
+  const quarterBalance = raw.quarterBalance && unit !== 1 ? inUnit(raw.quarterBalance, unit) : raw.quarterBalance;
+  if (unit !== 1) {
+    flags.push({
+      code: 'STATEMENT_UNITS',
+      severity: 'info',
+      message: `The statements were in another unit from the company's own trailing figures, so every amount has been multiplied by ${unit.toFixed(4)}.`,
+    });
+  }
   const years: FiscalYear[] = [];
   for (let i = 0; i < rows.length; i++) {
     const year = buildYear(rows[i], rows[i + 1], isFinancial, float);
@@ -483,9 +493,50 @@ export function normalise(ticker: string, raw: RawTicker): Fundamentals {
     rawBeta: asNumber(nested(raw.quote.defaultKeyStatistics, ['beta'])),
     analystRevenue,
     analystEps,
-    bridge: inQuotedUnits(equityBridge(rows, raw.quarterBalance, years[0], flags, float), raw, flags),
+    bridge: inQuotedUnits(equityBridge(rows, quarterBalance, years[0], flags, float), raw, flags),
     flags,
   };
+}
+
+/** Counts and rates in a statement row; every other number is an amount. */
+const NON_MONETARY = new Set([
+  'taxRateForCalcs', 'shareIssued', 'ordinarySharesNumber', 'treasurySharesNumber', 'preferredSharesNumber',
+  'dilutedAverageShares', 'basicAverageShares', 'dilutedEPS', 'basicEPS',
+]);
+
+function inUnit(row: RawStatementRow, unit: number): RawStatementRow {
+  const out: RawStatementRow = { ...row };
+  for (const [k, v] of Object.entries(row)) {
+    if (typeof v === 'number' && !NON_MONETARY.has(k)) out[k] = v * unit;
+  }
+  return out;
+}
+
+/**
+ * The factor that puts Yahoo's statement amounts in the units of its own trailing figures, where the
+ * trailing twelve months ARE the latest annual year and revenue, net income and debt all disagree by
+ * the same factor. EBOS (18/12/2026): FY26 revenue 16.41bn in the statements, A$13.49bn reported,
+ * trailing revenue 13.49bn; net income and debt off by the same 1.2165, a currency translation the
+ * accounts never had. Consensus is on the reported basis, so the 10/12 rescale carried the error into
+ * the forecast: 1.10 -> 1.49x; in reported A$, 1.40 -> 1.19x. Elsewhere TTM matches the year or the
+ * three ratios part company.
+ */
+function statementUnit(raw: RawTicker, rows: RawStatementRow[]): number {
+  const fd = raw.quote.financialData;
+  const ks = raw.quote.defaultKeyStatistics;
+  const latest = rows.find((r) => num(r, 'totalRevenue') !== null || num(r, 'operatingRevenue') !== null);
+  const mrq = nested(ks, ['mostRecentQuarter']);
+  if (!latest || isoDay(asNumber(mrq) ?? mrq) !== String(latest.date).slice(0, 10)) return 1;
+  const pairs: [number | null, number | null][] = [
+    [asNumber(nested(fd, ['totalRevenue'])), num(latest, 'totalRevenue') ?? num(latest, 'operatingRevenue')],
+    [asNumber(nested(ks, ['netIncomeToCommon'])), num(latest, 'netIncomeCommonStockholders') ?? num(latest, 'netIncome')],
+    [asNumber(nested(fd, ['totalDebt'])), num(latest, 'totalDebt')],
+  ];
+  const ratios = pairs.flatMap(([ttm, st]) => (ttm && st && ttm > 0 && st > 0 ? [ttm / st] : []));
+  if (ratios.length < 3) return 1;
+  const [rev, ...rest] = ratios;
+  if (Math.abs(rev - 1) <= 0.02 || rest.some((r) => Math.abs(r / rev - 1) > 0.01)) return 1;
+  return rev;
 }
 
 /**
