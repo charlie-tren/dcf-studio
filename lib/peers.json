@@ -1891,7 +1891,7 @@
  },
  "crosscheck": {
   "label": "Crosscheck",
-  "asOf": "2026-12-15",
+  "asOf": "2026-12-17",
   "tickers": [
    "360.AX",
    "A",
@@ -2384,6 +2384,7 @@
    "RSG.AX",
    "RTX",
    "RVTY",
+   "RWC.AX",
    "S32.AX",
    "SBAC",
    "SBUX",
@@ -2464,7 +2465,6 @@
    "VCX.AX",
    "VEA.AX",
    "VEEV",
-   "VGN.AX",
    "VICI",
    "VLO",
    "VLTO",
