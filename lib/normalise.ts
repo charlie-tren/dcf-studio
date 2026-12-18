@@ -125,11 +125,14 @@ function changeInNwc(
 /**
  * Trade working capital as a balance-sheet level: receivables plus inventory less
  * payables. Inventory may be absent (a software or services business holds none);
- * receivables and payables may not.
+ * receivables and payables may not. Payables fall back to Yahoo's wider `payables` line: FOXA reports no
+ * accountsPayable, so the level was missing and the yearly flow ratio stood in at -59% of each revenue
+ * change, a cash release of 2.8bn on FY27's event revenue alone. With `payables` the level is 20% of
+ * revenue (2.46 -> 2.08x, 18/12/2026).
  */
 function tradeWorkingCapital(row: RawStatementRow): Sourced<number> | null {
   const receivables = num(row, 'accountsReceivable');
-  const payables = num(row, 'accountsPayable');
+  const payables = num(row, 'accountsPayable') ?? num(row, 'payables');
   if (receivables === null || payables === null) return null;
   return derivedValue(
     receivables + (num(row, 'inventory') ?? 0) - payables,

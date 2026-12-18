@@ -164,6 +164,17 @@ describe('normalise - fallback chains', () => {
     expect(f.years[0].cash.value).toBeGreaterThan(0);
   });
 
+  it('reads trade payables off the wider payables line when accountsPayable is missing', () => {
+    // FOXA 18/12/2026: no accountsPayable, so no level, and a -59% flow ratio stood in for it.
+    const raw = fixture('MSFT');
+    const before = normalise('MSFT', raw).years[0].tradeWorkingCapital!.value;
+    for (const s of raw.statements as Record<string, unknown>[]) {
+      s.payables = s.accountsPayable;
+      delete s.accountsPayable;
+    }
+    expect(normalise('MSFT', raw).years[0].tradeWorkingCapital?.value).toBe(before);
+  });
+
   it('normalises capex to a positive outflow', () => {
     for (const t of ['MSFT', 'BHP.AX', 'ARB.AX']) {
       const f = normalise(t, fixture(t));
