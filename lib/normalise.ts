@@ -496,7 +496,15 @@ export function normalise(ticker: string, raw: RawTicker): Fundamentals {
     rawBeta: asNumber(nested(raw.quote.defaultKeyStatistics, ['beta'])),
     analystRevenue,
     analystEps,
-    bridge: inQuotedUnits(equityBridge(rows, quarterBalance, years[0], flags, float), raw, flags),
+    bridge: inQuotedUnits(
+      equityBridge(rows, quarterBalance, years[0], flags, float, isFinancial ? null : {
+        asOf: isoDay(asNumber(nested(raw.quote.defaultKeyStatistics, ['mostRecentQuarter'])) ?? nested(raw.quote.defaultKeyStatistics, ['mostRecentQuarter'])),
+        debt: asNumber(nested(raw.quote.financialData, ['totalDebt'])),
+        cash: asNumber(nested(raw.quote.financialData, ['totalCash'])),
+      }),
+      raw,
+      flags
+    ),
     flags,
   };
 }
@@ -587,7 +595,8 @@ function equityBridge(
   quarter: RawStatementRow | undefined,
   latest: FiscalYear | undefined,
   flags: DataQualityFlag[],
-  float: boolean
+  float: boolean,
+  summary: { asOf: string | null; debt: number | null; cash: number | null } | null
 ): EquityBridge {
   const annual = {
     asOf: latest?.periodEnd ?? '',
@@ -617,6 +626,21 @@ function equityBridge(
       code: 'QUARTER_BALANCE',
       severity: 'info',
       message: `Net debt, minority interests and share count are from the ${qDate} balance sheet, newer than the last annual report.`,
+    });
+  }
+  // Yahoo's quarterly series misses most ASX half-years, while its summary debt and cash are at the newest
+  // one. Eagers (18/12/2026): the bridge sat at December 2025 with A$3.06bn of debt including floorplan;
+  // June 2026, with CanadaOne's dealerships and their floorplan, carries 5.32bn and 1.17bn of cash. Only
+  // past 120 days: on a common date the summary's debt differs from the statements' by up to 12% (AMZN,
+  // CME), as much as one quarter's change. Not for financials, whose summary debt and cash count deposits
+  // and trading books (CBA 1.6x and 4.3x its statements).
+  const days = summary?.asOf && b.asOf ? (Date.parse(summary.asOf) - Date.parse(b.asOf)) / 864e5 : 0;
+  if (summary && days > 120 && summary.debt !== null && summary.cash !== null) {
+    b = { ...b, asOf: summary.asOf!, source: 'summary', totalDebt: summary.debt, cash: float ? 0 : summary.cash };
+    flags.push({
+      code: 'QUARTER_BALANCE',
+      severity: 'info',
+      message: `Debt and cash are Yahoo's summary figures at ${summary.asOf}, newer than any balance sheet it gives in full.`,
     });
   }
   return {

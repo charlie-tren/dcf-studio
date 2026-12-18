@@ -4,7 +4,13 @@ import { normalise } from '@/lib/normalise';
 import { buildValuation } from '@/lib/valuation';
 import type { RawTicker } from '@/lib/yahoo';
 
-const raw = (): RawTicker => JSON.parse(readFileSync('tests/fixtures/MSFT.json', 'utf8'));
+// The fixture's summary date (31/03/2026) is nine months past its newest balance sheet; these cases are
+// about the statements, so it goes. The summary path has its own case below.
+const raw = (): RawTicker => {
+  const r: RawTicker = JSON.parse(readFileSync('tests/fixtures/MSFT.json', 'utf8'));
+  delete r.quote.defaultKeyStatistics!.mostRecentQuarter;
+  return r;
+};
 const deps = (r: RawTicker) => ({
   fetchTicker: async () => r,
   fetchFxRate: async () => 1,
@@ -41,6 +47,22 @@ describe('equity bridge', () => {
     expect(f.bridge.netClaims).toBeCloseTo(y.totalDebt.value - (y.cash.value + 50e9) + 5e9, 0);
     expect(f.bridge.shares).toBeCloseTo(y.shares.value * 1.1, 0);
     expect(f.flags.some((x) => x.code === 'QUARTER_BALANCE')).toBe(true);
+  });
+
+  it('takes debt and cash from the summary when it is a half-year or more past any balance sheet given', () => {
+    // Eagers 18/12/2026: statements to December 2025, summary at June 2026 after the CanadaOne deal.
+    const r: RawTicker = JSON.parse(readFileSync('tests/fixtures/MSFT.json', 'utf8'));
+    Object.assign(r.quote.financialData!, { totalDebt: 90e9, totalCash: 70e9 });
+    const f = normalise('MSFT', r);
+    expect(f.bridge.source).toBe('summary');
+    expect(f.bridge.asOf).toBe('2026-03-31');
+    expect(f.bridge.netClaims).toBeCloseTo(20e9, 0);
+  });
+
+  it('keeps the statements when the summary is only a quarter newer', () => {
+    const r: RawTicker = JSON.parse(readFileSync('tests/fixtures/MSFT.json', 'utf8'));
+    r.quote.defaultKeyStatistics!.mostRecentQuarter = '2025-09-30T00:00:00.000Z';
+    expect(normalise('MSFT', r).bridge.source).toBe('annual');
   });
 
   it('ignores a quarter older than the annual report', () => {

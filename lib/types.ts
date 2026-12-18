@@ -115,7 +115,7 @@ export type Fundamentals = {
 
 export type EquityBridge = {
   asOf: string;
-  source: 'quarter' | 'annual';
+  source: 'quarter' | 'annual' | 'summary';
   totalDebt: number;
   cash: number;
   minorityInterest: number;
