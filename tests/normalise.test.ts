@@ -348,6 +348,18 @@ describe('normalise - non-ordinary lines', () => {
     }
   });
 
+  it('counts shares issued since the balance sheet when the quoted count and market cap both carry them', () => {
+    // KMB 18/12/2026: 281m shares issued for Kenvue after the 30/09 balance sheet.
+    const raw = fixture('MSFT');
+    const before = normalise('MSFT', raw).bridge.shares;
+    const now = before * 1.845;
+    raw.quote.defaultKeyStatistics!.sharesOutstanding = now;
+    raw.quote.price!.marketCap = now * (raw.quote.price!.regularMarketPrice as number);
+    const f = normalise('MSFT', raw);
+    expect(f.bridge.shares).toBe(now);
+    expect(f.flags.some((x) => x.code === 'SHARES_SINCE_BALANCE')).toBe(true);
+  });
+
   it('does not flag an ordinary line that reports a market cap', () => {
     for (const t of ['MSFT', 'CBA.AX', 'BHP.AX', 'SHEL.L']) {
       const f = normalise(t, fixture(t));

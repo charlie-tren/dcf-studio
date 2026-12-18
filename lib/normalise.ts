@@ -553,6 +553,21 @@ function inQuotedUnits(bridge: EquityBridge, raw: RawTicker, flags: DataQualityF
   if (!quoted || bridge.shares <= 0) return bridge;
   const ratio = quoted / bridge.shares;
   const units = Math.round(ratio);
+  const marketCap = asNumber(nested(raw.quote.price, ['marketCap']));
+  const price = asNumber(nested(raw.quote.price, ['regularMarketPrice']));
+  // Shares issued since the newest balance sheet, which Yahoo's count and market cap both carry: KMB paid
+  // for Kenvue in 281m new shares after 30/09/2026, while consensus already counts Kenvue's revenue
+  // (2027 32.8bn against 16.4bn). On the old count, 2.28x price; 1.27x on the new (18/12/2026). The
+  // deal's debt is not in the newest balance sheet either. Multi-class lines quote fewer shares than the
+  // group's, never more.
+  if (ratio > 1.1 && marketCap && price && Math.abs(marketCap / price / quoted - 1) < 0.03 && (units < 2 || Math.abs(ratio / units - 1) > 0.03)) {
+    flags.push({
+      code: 'SHARES_SINCE_BALANCE',
+      severity: 'info',
+      message: `${((ratio - 1) * 100).toFixed(0)}% more shares are on issue than at the ${bridge.asOf} balance sheet, so the current count is used.`,
+    });
+    return { ...bridge, shares: quoted };
+  }
   if (units < 2 || Math.abs(ratio / units - 1) > 0.03) return bridge;
   flags.push({
     code: 'DEPOSITARY_UNITS',

@@ -28,7 +28,8 @@ export type DataQualityCode =
   | 'DEBT_UNREPORTED'
   | 'QUARTER_BALANCE'
   | 'DEPOSITARY_UNITS'
-  | 'STATEMENT_UNITS';
+  | 'STATEMENT_UNITS'
+  | 'SHARES_SINCE_BALANCE';
 
 export type DataQualityFlag = {
   code: DataQualityCode;
