@@ -108,6 +108,8 @@ export type Fundamentals = {
   analystRevenue: { period: string; revenue: number; analysts: number }[];
   /** Consensus EPS for the same years, in the currency analysts quote it in (not always the accounts'). */
   analystEps?: { period: string; eps: number; currency: string }[];
+  /** A fiscal year consensus counts as actual and the statements do not have yet (ADI's FY26 in December). */
+  revenueSinceAccounts?: { periodEnd: string; revenue: number };
   /** What sits between enterprise value and the ordinary shareholder, at the newest balance sheet. */
   bridge: EquityBridge;
   flags: DataQualityFlag[];

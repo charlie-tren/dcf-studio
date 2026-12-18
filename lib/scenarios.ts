@@ -119,6 +119,11 @@ function depreciationShare(
   return { depreciationPctRevenue: share, depreciationIsFullDandA: false };
 }
 
+/** The revenue the forecast grows from: the newest reported year, including one only consensus has yet. */
+export function baseRevenue(f: Fundamentals): number {
+  return f.revenueSinceAccounts?.revenue ?? f.years[0]?.revenue.value ?? 0;
+}
+
 export function historicalDrivers(f: Fundamentals): HistoricalDrivers {
   const years = f.years;
   const latest = years[0];
@@ -187,7 +192,7 @@ export function historicalDrivers(f: Fundamentals): HistoricalDrivers {
           ? clamp(median(nwcRatios), -1, 1)
           : 0,
     taxRate: clamp(effectiveTax, 0, statutory),
-    latestRevenue: latest.revenue.value,
+    latestRevenue: baseRevenue(f),
   };
 }
 
@@ -296,7 +301,7 @@ export function capMarginToConsensus(
   const eps = ['0y', '+1y'].map((p) => f.analystEps?.find((e) => e.period === p));
   if (n < 3 || eps.some((e) => !e) || f.bridge.shares <= 0 || a.taxRate >= 1) return margins;
   const interest = Math.abs(f.years[0]?.interestExpense?.value ?? 0);
-  let revenue = f.years[0]?.revenue.value ?? 0;
+  let revenue = baseRevenue(f);
   const caps: number[] = [];
   for (let k = 0; k < 2; k++) {
     const e = eps[k]!;

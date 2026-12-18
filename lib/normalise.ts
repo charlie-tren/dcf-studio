@@ -460,6 +460,14 @@ export function normalise(ticker: string, raw: RawTicker): Fundamentals {
     const currency = nested(t, ['earningsEstimate', 'earningsCurrency']);
     return eps === null ? [] : [{ period: String(t.period), eps, currency: String(currency ?? reportingCurrency) }];
   });
+  // Estimates two years past the newest statement: the year between has been reported (consensus's year-ago
+  // figure) but Yahoo's statements lack it. Growing from the older year put two years' growth in year one,
+  // where the 50% cap cut it (ADI +71%, AMAT +70%) and every later year with it. The forecast starts from
+  // the reported year instead (18/12/2026).
+  const gapYear = yearAgo !== null && yearAgo > 0 && daysAhead > 600 && daysAhead < 800 && !(estimateCurrency && estimateCurrency !== reportingCurrency);
+  const revenueSinceAccounts = gapYear && yearAgo !== null
+    ? { periodEnd: isoDay(Date.parse(String(nested(yearOne, ['endDate']))) - 365 * 864e5) ?? '', revenue: yearAgo }
+    : undefined;
 
   if (analystRevenue.length === 0) {
     flags.push({
@@ -496,6 +504,7 @@ export function normalise(ticker: string, raw: RawTicker): Fundamentals {
     rawBeta: asNumber(nested(raw.quote.defaultKeyStatistics, ['beta'])),
     analystRevenue,
     analystEps,
+    ...(revenueSinceAccounts ? { revenueSinceAccounts } : {}),
     bridge: inQuotedUnits(
       equityBridge(rows, quarterBalance, years[0], flags, float, isFinancial ? null : {
         asOf: isoDay(asNumber(nested(raw.quote.defaultKeyStatistics, ['mostRecentQuarter'])) ?? nested(raw.quote.defaultKeyStatistics, ['mostRecentQuarter'])),

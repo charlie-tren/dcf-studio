@@ -27,9 +27,17 @@ describe('historicalDrivers', () => {
   });
 
   it('anchors base revenue on the latest reported year', () => {
+    // The fixture's estimates are for FY27 against statements to FY25: FY26 is reported, in consensus only.
     const f = fundamentals('MSFT');
-    const d = historicalDrivers(f);
-    expect(d.latestRevenue).toBeCloseTo(f.years[0].revenue.value, 2);
+    expect(historicalDrivers(f).latestRevenue).toBe(331839000000);
+    delete f.revenueSinceAccounts;
+    expect(historicalDrivers(f).latestRevenue).toBeCloseTo(f.years[0].revenue.value, 2);
+  });
+
+  it('grows year one at the analysts rate when the statements lack the year before it', () => {
+    // ADI 18/12/2026: FY27 estimates against FY25 statements read +71%, cut to +50%.
+    const r = buildScenario(fundamentals('MSFT'), 'base', 10, 0.09);
+    expect(r.assumptions.revenueGrowth[0]).toBeCloseTo(384868769490 / 331839000000 - 1, 6);
   });
 
   it('sets working capital from the trade balance as a share of revenue', () => {

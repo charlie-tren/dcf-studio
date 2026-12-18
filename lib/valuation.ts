@@ -5,7 +5,7 @@ import { majorCurrency, priceInReportingCurrency, toQuoteDisplayUnits } from './
 import { marketFor } from './markets';
 import { normalise } from './normalise';
 import { resolveRiskFree as liveResolveRiskFree, type RiskFree } from './riskfree';
-import { buildScenario, capMarginToConsensus } from './scenarios';
+import { baseRevenue, buildScenario, capMarginToConsensus } from './scenarios';
 import { sensitivityGrid, type SensitivityGrid } from './sensitivity';
 import { buildWacc } from './wacc';
 import { betaRegion, bottomUpBeta } from './industryBetas';
@@ -228,7 +228,7 @@ export function valueFundamentals(
   const assumptions: Assumptions = { ...scenario.assumptions, ebitMargin: capped, ...overrides };
 
   const inputs = {
-    baseRevenue: latest.revenue.value,
+    baseRevenue: baseRevenue(fundamentals),
     netDebt: fundamentals.bridge.netClaims + (request.claimsAfterBalance ?? 0),
     dilutedShares: fundamentals.bridge.shares,
     minorities: {

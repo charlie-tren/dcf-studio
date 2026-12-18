@@ -1,6 +1,7 @@
 import JSZip from 'jszip';
 import ExcelJS from 'exceljs';
 import { capexPctForYear, steadyStateCapexPct } from './dcf';
+import { baseRevenue } from './scenarios';
 import { majorCurrency, quoteConversionFactor } from './fx';
 import { paidOut, ROE_SPREAD_CEILING } from './excessReturns';
 import { FLAG_LABEL, FLAG_ORDER } from './types';
@@ -421,7 +422,7 @@ export async function buildWorkbook(v: Valuation): Promise<ExcelJS.Buffer> {
   label(a, base.minorityBook, `Minority interests at book (${millions(ccy)})`);
   label(a, base.minorityShare, "Minorities' share of earnings");
   const latest = v.fundamentals.years[0];
-  inputCell(a, `B${base.revenue}`, latest.revenue.value, MONEY);
+  inputCell(a, `B${base.revenue}`, baseRevenue(v.fundamentals), MONEY);
   inputCell(a, `B${base.netDebt}`, v.fundamentals.bridge.netClaims, MONEY);
   inputCell(a, `B${base.shares}`, v.fundamentals.bridge.shares, '#,##0');
   note(a.getCell(`C${base.netDebt}`), `Balance sheet at ${v.fundamentals.bridge.asOf}`);
