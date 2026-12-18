@@ -71,7 +71,8 @@ export function excessReturns(
   f: Fundamentals,
   costOfEquity: number,
   horizon: number,
-  terminalGrowth: number
+  terminalGrowth: number,
+  epsToReporting?: (c: string) => number | null
 ): ExcessReturns | null {
   const years = f.years;
   const book = years[0]?.bookEquity?.value ?? null;
@@ -99,8 +100,22 @@ export function excessReturns(
   let opening = book;
   let pvExcess = 0;
   const rows: ExcessReturnsYear[] = [];
+  // Consensus EPS caps ROE in years 1-2, then it fades from there to the long-run ROE: the DCF's margin cap
+  // (lib/scenarios.ts) applied to the history-only ROE. GQG ran on a 112% median ROE while consensus
+  // 2027 EPS fell 36%. Cached 533 names, 18/12/2026: median 0.672 -> 0.669, 0.5-2x 354 -> 354, >2x 19 -> 19,
+  // <0.5x 160 -> 160; GQG.AX 3.35 -> 2.42, ACGL 1.91 -> 1.61, CINF 1.67 -> 1.40, AFL 1.22 -> 1.03.
+  const eps = ['0y', '+1y'].map((p) => f.analystEps?.find((e) => e.period === p));
+  const rates = eps.map((e) => (e && epsToReporting ? epsToReporting(e.currency) : null));
+  let capped: number | null = null;
   for (let t = 1; t <= horizon; t++) {
-    const roeT = roe + (longRunRoe - roe) * (t / horizon);
+    let roeT = roe + (longRunRoe - roe) * (t / horizon);
+    if (t <= 2) {
+      const e = eps[t - 1], rate = rates[t - 1];
+      if (e && rate !== null && opening > 0) roeT = Math.min(roeT, Math.max((e.eps * rate * shares) / opening, 0));
+      if (t === 2 && roeT < roe + (longRunRoe - roe) * (2 / horizon)) capped = roeT;
+    } else if (capped !== null) {
+      roeT = capped + (longRunRoe - capped) * ((t - 2) / (horizon - 2));
+    }
     const excessReturn = (roeT - costOfEquity) * opening;
     const presentValue = excessReturn / (1 + costOfEquity) ** t;
     rows.push({ year: t, openingBook: opening, roe: roeT, excessReturn, presentValue });

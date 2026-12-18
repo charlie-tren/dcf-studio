@@ -19,6 +19,21 @@ describe('excessReturns', () => {
   const f = normalise('CBA.AX', raw('CBA.AX'));
   const er = excessReturns(f, 0.09, 10, 0.025)!;
 
+  it('never earns more in years 1-2 than consensus EPS on the opening book, then fades from there', () => {
+    // GQG 18/12/2026: valued on a 112% median ROE while consensus 2027 EPS fell 36%.
+    const shares = f.years[0].shares.value;
+    const low = { ...f, analystEps: [
+      { period: '0y', eps: (0.5 * er.roe * er.years[0].openingBook) / shares, currency: f.reportingCurrency },
+      { period: '+1y', eps: (0.5 * er.roe * er.years[1].openingBook) / shares, currency: f.reportingCurrency },
+    ] };
+    const c = excessReturns(low, 0.09, 10, 0.025, () => 1)!;
+    expect(c.years[0].roe).toBeCloseTo(0.5 * er.roe, 6);
+    expect(c.years[1].roe).toBeCloseTo(0.5 * er.roe, 6);
+    expect(c.years[2].roe).toBeLessThan(er.years[2].roe);
+    expect(c.years[9].roe).toBeCloseTo(er.years[9].roe, 6);
+    expect(c.equityValue).toBeLessThan(er.equityValue);
+  });
+
   it('is book equity plus the discounted excess returns, recomputed independently', () => {
     expect(er).not.toBeNull();
     let pv = 0;

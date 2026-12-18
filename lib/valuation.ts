@@ -247,7 +247,7 @@ export function valueFundamentals(
 
   const isFinancial = fundamentals.flags.some((f) => f.code === 'FINANCIAL_SECTOR');
   const er = isFinancial
-    ? excessReturns(fundamentals, wacc.costOfEquity, assumptions.horizonYears, assumptions.terminalGrowth)
+    ? excessReturns(fundamentals, wacc.costOfEquity, assumptions.horizonYears, assumptions.terminalGrowth, epsToReporting)
     : null;
   const { value: valuePerShareQuoted } = toQuoteDisplayUnits(
     er ? er.valuePerShare : dcf.gordon.valuePerShare,
