@@ -6,9 +6,9 @@
  "note": "An ORDERING, not a fair value. This model on defaults runs systematically below market prices, so rank these rather than printing them.",
  "attempted": 620,
  "published": 525,
- "declined_by_model": 37,
+ "declined_by_model": 36,
  "dropped_implausible": 57,
- "could_not_model": 1,
+ "could_not_model": 2,
  "ratios": {
   "A": 0.4902,
   "A2M.AX": 0.6774,
@@ -109,7 +109,7 @@
   "CHRW": 0.6452,
   "CHTR": 5.9425,
   "CI": 2.0243,
-  "CIA.AX": 2.0893,
+  "CIA.AX": 2.0896,
   "CIEN": 0.2371,
   "CINF": 1.3891,
   "CL": 0.6887,
@@ -528,7 +528,7 @@
   "WTW": 0.356,
   "WY": 0.6331,
   "XOM": 1.2168,
-  "XRO.AX": 0.1363,
+  "XRO.AX": 0.1646,
   "XYL": 0.5595,
   "XYZ": 0.423,
   "YUM": 0.6182,
@@ -3168,5 +3168,12 @@
  "debt_heavy": [
   "CHTR"
  ],
- "carried": {}
+ "carried": {
+  "XYL": "2026-12-20",
+  "XYZ": "2026-12-20",
+  "ZBH": "2026-12-20",
+  "YUM": "2026-12-20",
+  "ZBRA": "2026-12-20",
+  "ZTS": "2026-12-20"
+ }
 }
