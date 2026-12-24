@@ -17,6 +17,19 @@ describe('marketFor', () => {
     expect(m.riskFreeSource).toBe('yahoo-tnx');
   });
 
+  // Tripod (3044.TW) fell to the unknown market's 4.2% + 6.5% and read 14.3% WACC (24/12/2026).
+  it.each([
+    ['3044.TW', 'TWD', 0.0191, 0.0501, 0.2],
+    ['8272.TWO', 'TWD', 0.0191, 0.0501, 0.2],
+    ['ARH.WA', 'PLN', 0.0607, 0.0533, 0.19],
+  ])('resolves %s to its own market', (ticker, currency, rf, erp, tax) => {
+    const m = marketFor(ticker);
+    expect(m.currency).toBe(currency);
+    expect(m.defaultRiskFreeRate).toBeCloseTo(rf, 5);
+    expect(m.equityRiskPremium).toBeCloseTo(erp, 5);
+    expect(m.statutoryTaxRate).toBeCloseTo(tax, 5);
+  });
+
   it('resolves an unknown suffix to a tier-2 market with an assumed risk-free rate', () => {
     const m = marketFor('XYZ.ZZ');
     expect(m.tier).toBe(2);

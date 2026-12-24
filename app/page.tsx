@@ -38,7 +38,7 @@ export default function Home() {
         {[
           {
             h: 'Coverage',
-            p: 'ASX, US and Tokyo on live risk-free rates. LSE, Xetra, Euronext, HKEX, Toronto, SIX, NSE, Korea, NZX on documented assumptions.',
+            p: 'ASX, US and Tokyo on live risk-free rates. LSE, Xetra, Euronext, HKEX, Toronto, SIX, NSE, Korea, Taiwan, Warsaw, NZX on documented assumptions.',
           },
           {
             h: 'Reverse DCF',

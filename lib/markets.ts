@@ -75,6 +75,10 @@ const MARKETS: Market[] = [
   { suffix: 'TO', name: 'Toronto', currency: 'CAD', tier: 2, riskFreeSource: 'default', defaultRiskFreeRate: 0.033, equityRiskPremium: 0.0423, statutoryTaxRate: 0.265 },
   { suffix: 'NS', name: 'India NSE', currency: 'INR', tier: 2, riskFreeSource: 'default', defaultRiskFreeRate: 0.068, equityRiskPremium: 0.0708, statutoryTaxRate: 0.252 },
   { suffix: 'KS', name: 'Korea', currency: 'KRW', tier: 2, riskFreeSource: 'default', defaultRiskFreeRate: 0.030, equityRiskPremium: 0.0487, statutoryTaxRate: 0.242 },
+  // Risk-free: 10-year government yields, worldgovernmentbonds.com, 23/12/2026.
+  { suffix: 'TW', name: 'Taiwan', currency: 'TWD', tier: 2, riskFreeSource: 'default', defaultRiskFreeRate: 0.0191, equityRiskPremium: 0.0501, statutoryTaxRate: 0.20 },
+  { suffix: 'TWO', name: 'Taipei Exchange', currency: 'TWD', tier: 2, riskFreeSource: 'default', defaultRiskFreeRate: 0.0191, equityRiskPremium: 0.0501, statutoryTaxRate: 0.20 },
+  { suffix: 'WA', name: 'Warsaw', currency: 'PLN', tier: 2, riskFreeSource: 'default', defaultRiskFreeRate: 0.0607, equityRiskPremium: 0.0533, statutoryTaxRate: 0.19 },
 ];
 
 const UNKNOWN: Market = {
