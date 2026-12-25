@@ -5,8 +5,8 @@
  "measure": "implied value per share divided by market price, base case, 10-year forecast",
  "note": "An ORDERING, not a fair value. This model on defaults runs systematically below market prices, so rank these rather than printing them.",
  "attempted": 625,
- "published": 529,
- "declined_by_model": 37,
+ "published": 531,
+ "declined_by_model": 35,
  "dropped_implausible": 58,
  "could_not_model": 1,
  "ratios": {
@@ -536,6 +536,8 @@
   "XOM": 1.1592,
   "XRO.AX": 0.1362,
   "XYL": 0.5343,
+  "XYZ": 0.4186,
+  "YUM": 0.6029,
   "ZBH": 0.5266,
   "ZBRA": 0.7834,
   "ZTS": 0.9125
@@ -2645,6 +2647,14 @@
    98.51,
    "USD"
   ],
+  "XYZ": [
+   74.35,
+   "USD"
+  ],
+  "YUM": [
+   167.88,
+   "USD"
+  ],
   "ZBH": [
    106.63,
    "USD"
@@ -3185,6 +3195,8 @@
   "XOM": "ExxonMobil Holdings Corporation",
   "XRO.AX": "Xero Limited",
   "XYL": "Xylem Inc.",
+  "XYZ": "Block, Inc.",
+  "YUM": "Yum! Brands, Inc.",
   "ZBH": "Zimmer Biomet Holdings, Inc.",
   "ZBRA": "Zebra Technologies Corporation",
   "ZTS": "Zoetis Inc."
