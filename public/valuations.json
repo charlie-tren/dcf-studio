@@ -5,9 +5,9 @@
  "measure": "implied value per share divided by market price, base case, 10-year forecast",
  "note": "An ORDERING, not a fair value. This model on defaults runs systematically below market prices, so rank these rather than printing them.",
  "attempted": 625,
- "published": 531,
- "declined_by_model": 35,
- "dropped_implausible": 58,
+ "published": 536,
+ "declined_by_model": 28,
+ "dropped_implausible": 60,
  "could_not_model": 1,
  "ratios": {
   "A": 0.4836,
@@ -84,6 +84,7 @@
   "BR": 0.7125,
   "BRG.AX": 0.6621,
   "BRO": 1.1683,
+  "BSL.AX": 0.3241,
   "BSX": 0.5561,
   "BWP.AX": 0.8724,
   "BX": 0.2067,
@@ -135,6 +136,7 @@
   "COST": 0.3982,
   "CPAY": 0.7226,
   "CPRT": 1.0701,
+  "CPU.AX": 0.261,
   "CQR.AX": 0.1319,
   "CRH": 0.7164,
   "CRL": 0.1887,
@@ -330,6 +332,7 @@
   "MPC": 1.2369,
   "MPL.AX": 0.4243,
   "MPWR": 0.5725,
+  "MQG.AX": 0.5342,
   "MRK": 0.5787,
   "MRSH": 0.4612,
   "MRVL": 0.5196,
@@ -338,6 +341,7 @@
   "MSI": 0.4399,
   "MTB": 1.3139,
   "MTD": 0.5293,
+  "MTS.AX": 2.1597,
   "MU": 0.3726,
   "NAB.AX": 0.8291,
   "NDAQ": 0.3718,
@@ -416,7 +420,7 @@
   "RGN.AX": 0.3744,
   "RIO.AX": 0.8676,
   "RJF": 0.8177,
-  "RL": 0.6814,
+  "RL": 0.6899,
   "RMD": 0.7033,
   "RMS.AX": 0.5527,
   "ROK": 0.484,
@@ -453,6 +457,7 @@
   "SPK.AX": 1.485,
   "STE": 0.527,
   "STLD": 1.3976,
+  "STO.AX": 1.1969,
   "STT": 0.5806,
   "STX": 0.6801,
   "STZ": 1.0846,
@@ -839,6 +844,10 @@
    74.2,
    "USD"
   ],
+  "BSL.AX": [
+   35.38,
+   "AUD"
+  ],
   "BSX": [
    47.05,
    "USD"
@@ -1042,6 +1051,10 @@
   "CPRT": [
    34.14,
    "USD"
+  ],
+  "CPU.AX": [
+   51.02,
+   "AUD"
   ],
   "CQR.AX": [
    4.26,
@@ -1823,6 +1836,10 @@
    1435.27,
    "USD"
   ],
+  "MQG.AX": [
+   233.87,
+   "AUD"
+  ],
   "MRK": [
    138.86,
    "USD"
@@ -1854,6 +1871,10 @@
   "MTD": [
    1692.52,
    "USD"
+  ],
+  "MTS.AX": [
+   2.91,
+   "AUD"
   ],
   "MU": [
    760.19,
@@ -2315,6 +2336,10 @@
    222.76,
    "USD"
   ],
+  "STO.AX": [
+   9.59,
+   "AUD"
+  ],
   "STT": [
    158.82,
    "USD"
@@ -2743,6 +2768,7 @@
   "BR": "Broadridge Financial Solutions, Inc.",
   "BRG.AX": "Breville Group Limited",
   "BRO": "Brown & Brown, Inc.",
+  "BSL.AX": "BlueScope Steel Limited",
   "BSX": "Boston Scientific Corporation",
   "BWP.AX": "BWP Trust",
   "BX": "Blackstone Inc.",
@@ -2794,6 +2820,7 @@
   "COST": "Costco Wholesale Corporation",
   "CPAY": "Corpay, Inc.",
   "CPRT": "Copart, Inc.",
+  "CPU.AX": "Computershare Limited",
   "CQR.AX": "Charter Hall Retail REIT",
   "CRH": "CRH plc",
   "CRL": "Charles River Laboratories International, Inc.",
@@ -2989,6 +3016,7 @@
   "MPC": "Marathon Petroleum Corporation",
   "MPL.AX": "Medibank Private Limited",
   "MPWR": "Monolithic Power Systems, Inc.",
+  "MQG.AX": "Macquarie Group Limited",
   "MRK": "Merck & Co., Inc.",
   "MRSH": "Marsh & McLennan Companies, Inc.",
   "MRVL": "Marvell Technology, Inc.",
@@ -2997,6 +3025,7 @@
   "MSI": "Motorola Solutions, Inc.",
   "MTB": "M&T Bank Corporation",
   "MTD": "Mettler-Toledo International Inc.",
+  "MTS.AX": "Metcash Limited",
   "MU": "Micron Technology, Inc.",
   "NAB.AX": "National Australia Bank Limited",
   "NDAQ": "Nasdaq, Inc.",
@@ -3112,6 +3141,7 @@
   "SPK.AX": "Spark New Zealand Limited",
   "STE": "STERIS plc",
   "STLD": "Steel Dynamics, Inc.",
+  "STO.AX": "Santos Limited",
   "STT": "State Street Corporation",
   "STX": "Seagate Technology Holdings plc",
   "STZ": "Constellation Brands, Inc.",
