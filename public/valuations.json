@@ -1,14 +1,14 @@
 {
  "site": "DCF Studio",
  "url": "https://dcf.charlietrenorden.com/",
- "as_of": "2026-12-26",
+ "as_of": "2026-12-27",
  "measure": "implied value per share divided by market price, base case, 10-year forecast",
  "note": "An ORDERING, not a fair value. This model on defaults runs systematically below market prices, so rank these rather than printing them.",
  "attempted": 625,
  "published": 536,
- "declined_by_model": 28,
- "dropped_implausible": 60,
- "could_not_model": 1,
+ "declined_by_model": 26,
+ "dropped_implausible": 58,
+ "could_not_model": 5,
  "ratios": {
   "A": 0.4836,
   "A2M.AX": 0.684,
@@ -446,7 +446,7 @@
   "SHL.AX": 0.7848,
   "SHW": 0.4843,
   "SJM": 1.1229,
-  "SLB": 1.0145,
+  "SLB": 1.0119,
   "SMCI": 2.4095,
   "SMR.AX": 1.4925,
   "SNA": 0.8845,
@@ -3234,5 +3234,26 @@
  "debt_heavy": [
   "CHTR"
  ],
- "carried": {}
+ "carried": {
+  "WGX.AX": "2026-12-26",
+  "WHC.AX": "2026-12-26",
+  "WM": "2026-12-26",
+  "WMT": "2026-12-26",
+  "WMB": "2026-12-26",
+  "WOR.AX": "2026-12-26",
+  "WRB": "2026-12-26",
+  "WSM": "2026-12-26",
+  "WST": "2026-12-26",
+  "WTC.AX": "2026-12-26",
+  "WTW": "2026-12-26",
+  "WY": "2026-12-26",
+  "XRO.AX": "2026-12-26",
+  "XOM": "2026-12-26",
+  "XYL": "2026-12-26",
+  "XYZ": "2026-12-26",
+  "YUM": "2026-12-26",
+  "ZBH": "2026-12-26",
+  "ZBRA": "2026-12-26",
+  "ZTS": "2026-12-26"
+ }
 }
