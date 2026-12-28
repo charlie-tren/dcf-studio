@@ -676,7 +676,7 @@
  },
  "consensus-drift": {
   "label": "Consensus Drift",
-  "asOf": "2026-12-24",
+  "asOf": "2026-12-28",
   "tickers": [
    "0001.HK",
    "0002.HK",
@@ -1603,7 +1603,6 @@
    "RCL",
    "RDX.AX",
    "REA.AX",
-   "REC.MI",
    "RED.MC",
    "REG",
    "REG.AX",
@@ -1901,7 +1900,7 @@
  },
  "crosscheck": {
   "label": "Crosscheck",
-  "asOf": "2026-12-27",
+  "asOf": "2026-12-28",
   "tickers": [
    "360.AX",
    "A",
