@@ -1,7 +1,7 @@
 {
  "shortfall": {
   "label": "Shortfall",
-  "asOf": "2026-12-22",
+  "asOf": "2026-12-29",
   "tickers": [
    "360.AX",
    "4DX.AX",
@@ -364,6 +364,7 @@
    "LLC.AX",
    "LLY",
    "LMT",
+   "LNG",
    "LNT",
    "LNW.AX",
    "LOV.AX",
@@ -401,7 +402,6 @@
    "MND.AX",
    "MNST",
    "MO",
-   "MOS",
    "MPC",
    "MPL.AX",
    "MPWR",
@@ -521,6 +521,7 @@
    "RMD",
    "RMD.AX",
    "RMS.AX",
+   "ROIV",
    "ROK",
    "ROL",
    "ROP",
@@ -1900,7 +1901,7 @@
  },
  "crosscheck": {
   "label": "Crosscheck",
-  "asOf": "2026-12-28",
+  "asOf": "2026-12-29",
   "tickers": [
    "360.AX",
    "A",
@@ -2280,7 +2281,6 @@
    "MND.AX",
    "MNST",
    "MO",
-   "MOS",
    "MPC",
    "MPL.AX",
    "MPWR",
